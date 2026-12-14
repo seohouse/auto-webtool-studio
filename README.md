@@ -96,9 +96,7 @@ and the ledger are meant to be checked against each other.
 
 ## License
 
-No license file is included, which means all rights are reserved by default. If this repo
-is published publicly and you want others to reuse the code, add a `LICENSE` first — MIT
-if reuse is fine, or keep the repository private if the calculators are the product.
+MIT — Copyright (c) 2026 Yunseo. See `LICENSE`.
 
 The tax, insurance and loan figures come from public 2026 Korean rules and are reproduced
 as estimates with sources in each file. They are not tax or legal advice, and rules change:
