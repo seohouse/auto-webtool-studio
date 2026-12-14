@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포트폴리오 · 웹도구 14종 · 케이스 스터디·FAQ — 자동화·계산기·시장조사 샘플 | 자동화웹도구스튜디오</title>
+<meta name="description" content="셀러 마진·프리랜서 실수령·견적서부터 부가세 적립금, 연말정산, 프리랜서 건보료, 증여세, 전세·월세, 퇴직금·실업급여, 4세대 실손보험 청구, 2026 주택·전세대출 한도까지 눌러서 확인하는 원페이지 계산기 13종과 경쟁사 가격 비교 보고서 1종, 그리고 같은 조건을 재현한 케이스 스터디 2종·앱스크립트 실물 템플릿 3종·자주 묻는 질문 10개를 한 화면에 정리했습니다. 모두 파일 하나로 동작하고 외부 라이브러리를 쓰지 않습니다.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f5f6fa; --panel:#ffffff; --panel-2:#f1f4f9;
+    --ink:#101828; --ink-2:#475467; --ink-3:#667085;
+    --line:#e4e8ef; --line-2:#cfd6e2;
+    --brand:#1d4ed8; --brand-2:#1e3a8a; --brand-soft:#ebf1ff;
+    --good:#0f7a4d; --good-soft:#e7f6ee;
+    --warn:#8a5200; --warn-soft:#fff5e3;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 14px 34px rgba(16,24,40,.08);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1117; --panel:#171c24; --panel-2:#1e242e; --ink:#eef1f6; --ink-2:#c3cbd8;
+      --ink-3:#94a0b0; --line:#28303c; --line-2:#3a4553; --brand:#8aa7ff; --brand-2:#bccbff;
+      --brand-soft:#1a2338; --good:#63d6a0; --good-soft:#122b21; --warn:#e7b46a; --warn-soft:#2b2214;
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 14px 36px rgba(0,0,0,.42);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .wrap{max-width:1040px;margin:0 auto;padding:34px 18px 72px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  a:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
+  h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.25}
+  p{margin:0 0 10px}
+
+  /* hero */
+  .hero{padding:6px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+  .hero h1{font-size:clamp(27px,4.4vw,40px);margin:10px 0 10px}
+  .hero h1 span{color:var(--brand)}
+  .hero .lede{font-size:clamp(15px,1.7vw,17px);color:var(--ink-2);max-width:62ch}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .badge{font-size:11.5px;font-weight:700;color:var(--brand-2);background:var(--brand-soft);
+    border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);border-radius:999px;padding:4px 10px}
+  .badge.neutral{color:var(--ink-2);background:var(--panel-2);border-color:var(--line-2)}
+
+  /* section */
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .sec-head h2{font-size:20px}
+  .sec-head .hint{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink-3)}
+  @media (max-width:640px){
+    .sec-head{flex-wrap:wrap;gap:4px}
+    .sec-head .hint{margin-left:0;flex-basis:100%}
+  }
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:820px){.cards{grid-template-columns:1fr}}
+  .card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 20px 18px;box-shadow:var(--shadow);position:relative;transition:transform .12s,border-color .12s}
+  .card:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .card .num{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.08em}
+  .card h3{font-size:17.5px;margin:6px 0 4px}
+  .card .for{font-size:12px;font-weight:700;color:var(--brand);margin-bottom:10px}
+  .card ul{margin:0 0 14px;padding-left:17px;font-size:13.5px;color:var(--ink-2)}
+  .card li{margin:3px 0}
+  .card .facts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .chip{font-size:11px;font-weight:700;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .card .go{margin-top:auto;font-size:13.5px;font-weight:800;color:var(--brand)}
+  .card .go::after{content:" →"}
+  .card a.stretch{position:absolute;inset:0;border-radius:var(--radius)}
+  .card a.stretch:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+
+  /* case study */
+  .case{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  @media (max-width:620px){.case{padding:18px 16px}}
+  .case h3{font-size:18px;margin-bottom:6px}
+  .case .sub{color:var(--ink-2);font-size:14px;margin-bottom:16px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+  @media (max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+  .step{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2)}
+  .step .k{font-size:10.5px;font-weight:800;color:var(--ink-3);letter-spacing:.06em;margin-bottom:2px}
+  .step .v{font-size:13px;font-weight:700}
+  .step .n{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:11.5px;color:var(--ink-3);padding-bottom:7px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  thead th{font-size:11px;font-weight:800;color:var(--ink-3);background:var(--panel-2);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  .ok{color:var(--good);font-weight:700}
+  .fine{font-size:11.5px;color:var(--ink-3);margin-top:8px}
+
+  /* two column */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:820px){.cols{grid-template-columns:1fr}}
+  .panelbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .panelbox h3{font-size:16px;margin-bottom:10px}
+  .panelbox ol,.panelbox ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
+  .panelbox li{margin:5px 0}
+  .panelbox li b{color:var(--ink)}
+
+  .note{border:1px solid var(--line-2);border-left:3px solid var(--warn);background:var(--warn-soft);
+    border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2);margin-top:16px}
+
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.65}
+  .mono{font-family:var(--mono);font-size:11.5px}
+
+  /* section nav */
+  .toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+  .toc a{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px}
+  .toc a:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+
+  /* case study numbers */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 10px}
+  @media (max-width:620px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel-2)}
+  .kpi .b{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .kpi .s{margin:1px 0 0;font-size:11px;font-weight:700;color:var(--ink-3)}
+  .case + .case{margin-top:14px}
+  .eyebrow.mini{font-size:10.5px;letter-spacing:.12em;margin-bottom:4px}
+
+  /* templates */
+  .tplgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  @media (max-width:860px){.tplgrid{grid-template-columns:1fr}}
+  .tplgrid .panelbox{display:flex;flex-direction:column;padding:18px}
+  .tplgrid .panelbox h3{margin:2px 0 8px}
+  .tplgrid .panelbox .fine{margin-top:auto;padding-top:8px}
+  .tplnum{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.08em;margin:0}
+
+  /* faq */
+  .faq{display:flex;flex-direction:column;gap:8px}
+  .qa{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+  .qa summary{cursor:pointer;padding:13px 16px;font-weight:700;font-size:14.5px;color:var(--ink);
+    display:flex;gap:9px;align-items:baseline;list-style:none}
+  .qa summary::-webkit-details-marker{display:none}
+  .qa summary::before{content:"Q";font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--brand)}
+  .qa summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+  .qa[open] summary{background:var(--panel-2);border-bottom:1px solid var(--line)}
+  .qa .a{padding:0 16px 14px}
+  .qa .a p{font-size:13.5px;color:var(--ink-2);margin:10px 0 0}
+  .qa .a p:first-child{margin-top:10px}
+
+
+  /* category + stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+  @media (max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+  .stat .b{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .stat .s{margin:2px 0 0;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.4}
+  h3.cat{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:15px;margin:26px 0 12px;
+    padding-top:16px;border-top:1px dashed var(--line-2)}
+  h3.cat:first-of-type{margin-top:6px;padding-top:0;border-top:0}
+  h3.cat .cnum{font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--brand);
+    background:var(--brand-soft);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);
+    border-radius:6px;padding:2px 6px}
+  h3.cat .cdesc{font-size:12.5px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+  h3.cat .ccnt{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ink-3)}
+
+  @media print{
+    body{background:#fff;color:#000}
+    .wrap{max-width:none;padding:0}
+    .card,.case,.panelbox{box-shadow:none;border-color:#bbb;break-inside:avoid}
+    .card a.stretch{display:none}
+    .card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">포트폴리오 · 웹도구 14종 · 2026-12-15 기준</p>
+    <h1>말로 설명하는 대신,<br><span>눌러서 확인하는</span> 샘플 14개</h1>
+    <p class="lede">셀러 마진부터 프리랜서 세금·건보료, 증여세, 주택·전세대출 한도, 전세·월세, 퇴직금·실업급여, 실손보험 청구까지 — 실제로 쓰이는 계산 13종과 경쟁사 가격 비교 보고서 1종을 직접 만들어 두었습니다. 아래 카드를 누르면 바로 실행됩니다. 모두 <strong>파일 하나</strong>로 동작하고, 외부 라이브러리·CDN·설치가 필요 없습니다. 무엇을 만들고 얼마에 드리는지, 어떻게 검증했는지는 <a href="#cases">케이스 스터디</a>와 <a href="#faq">FAQ</a>에 정리했습니다.</p>
+    <div class="badges">
+      <span class="badge">웹도구 14종</span>
+      <span class="badge">파일 1개 · 설치 없음</span>
+      <span class="badge">외부 CDN 0</span>
+      <span class="badge">휴대폰 · PC 대응</span>
+      <span class="badge">인쇄 · PDF 저장</span>
+      <span class="badge neutral">입력값이 서버로 전송되지 않음</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><p class="b">14종</p><p class="s">눌러서 확인하는 웹도구</p></div>
+      <div class="stat"><p class="b">10,983건</p><p class="s">로컬 자동 검사 통과</p></div>
+      <div class="stat"><p class="b">4분야</p><p class="s">판매 · 세금 · 생활 · 시장조사</p></div>
+      <div class="stat"><p class="b">0건</p><p class="s">외부 요청 · 개인정보</p></div>
+    </div>
+    <nav class="toc" aria-label="페이지 목차">
+      <a href="#demos">샘플 14종</a>
+      <a href="#cat-sales">판매·수익 4종</a>
+      <a href="#cat-tax">세금·보험 5종</a>
+      <a href="#cat-life">주거·노동·보험 4종</a>
+      <a href="#cat-research">시장조사 1종</a>
+      <a href="#cases">케이스 스터디 2종</a>
+      <a href="#templates">템플릿 3종</a>
+      <a href="#automation">자동화 사례</a>
+      <a href="#faq">FAQ 10</a>
+      <a href="#standard">납품 규격</a>
+    </nav>
+  </header>
+
+  <section id="demos">
+    <div class="sec-head"><h2>샘플 14종</h2><span class="hint">카드를 누르면 열립니다</span></div>
+    <p class="lede" style="font-size:14.5px;max-width:72ch">업종이 다르면 계산도 다릅니다. 14종을 네 묶음으로 나눴고, 각 파일은 그 일을 하는 사람이 매일 쓰는 값만 넣으면 결과가 나오도록 만들었습니다. 전부 같은 방식으로 의뢰인 업종·계산식에 맞춰 다시 만듭니다.</p>
+
+    <h3 class="cat" id="cat-sales"><span class="cnum">A</span> 판매 · 수익<span class="cdesc">— 이 가격에 남는 게 얼마인가</span><span class="ccnt">4종</span></h3>
+    <div class="cards">
+
+      <article class="card">
+        <span class="num">01</span>
+        <h3>마진율 · 손익분기 ROAS 계산기</h3>
+        <p class="for">스마트스토어 · 쿠팡 셀러, D2C 브랜드</p>
+        <ul>
+          <li>판매가·원가·배송비·수수료·광고비·부가세를 넣으면 개당 순이익과 마진율</li>
+          <li>광고를 켜도 남는 <strong>손익분기 ROAS</strong>와 허용 광고비</li>
+          <li>목표 마진을 만드는 판매가 역산 + 판매가 ±10% 시나리오</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">계산 검사 41</span>
+          <span class="chip">화면 검사 39</span>
+          <span class="chip">다크 모드</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="01-store-margin-calculator.html" aria-label="01 마진율·손익분기 ROAS 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">02</span>
+        <h3>프리랜서 실수령액 · 견적가 역산</h3>
+        <p class="for">크몽·숨고 입점 전문가, 1인 사업자</p>
+        <ul>
+          <li>크몽 누진 수수료(16.4/9.4/4.4% + 결제망 3.3%)와 3.3% 원천징수를 함께 계산</li>
+          <li>“129,000원 받으면 얼마 남나”와 “100만 원 남기려면 얼마를 불러야 하나”를 한 화면에서</li>
+          <li>채널 3종(크몽·숨고·직거래) 실수령 비교, 월·연 환산</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">계산 검사 34</span>
+          <span class="chip">역산 왕복 검증</span>
+          <span class="chip">공식 예시 대조</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="02-freelancer-net-income-calculator.html" aria-label="02 프리랜서 실수령액 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">03</span>
+        <h3>실시간 견적서 생성기</h3>
+        <p class="for">입주청소 · 인테리어 · 방역 등 현장 서비스업</p>
+        <ul>
+          <li>평수·옵션·할증·출장비를 고르면 항목별 견적서가 바로 만들어짐</li>
+          <li><strong>견적서 복사</strong>(문자·카톡 붙여넣기)와 <strong>인쇄·PDF 저장</strong></li>
+          <li>업종 프리셋 4종 + 직접 입력, 부가세·예약금·유효기간 문구</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">계산 검사 42</span>
+          <span class="chip">인쇄 스타일 분리</span>
+          <span class="chip">복사 버튼</span>
+        </div>
+        <span class="go">견적서 생성기 열기</span>
+        <a class="stretch" href="03-service-instant-quote-calculator.html" aria-label="03 실시간 견적서 생성기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">06</span>
+        <h3>배달앱 수수료 · 메뉴 마진</h3>
+        <p class="for">배민 · 쿠팡이츠 · 요기요 입점 음식점·카페</p>
+        <ul>
+          <li>판매가·원가·포장비·배달팁·쿠폰을 넣으면 1건 <strong>실수령액</strong>과 실질 마진율</li>
+          <li>목표 마진을 만드는 <strong>권장 판매가 역산</strong>, 원가율이 높으면 “불가”로 표시</li>
+          <li>배민·요기요·자체주문 채널별 실수령 비교표</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 184</span>
+          <span class="chip">역산 검증</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">마진 계산기 열기</span>
+        <a class="stretch" href="06-delivery-margin-pricing-calculator.html" aria-label="06 배달앱 수수료·메뉴 마진 계산기 열기"></a>
+      </article>
+
+
+    </div>
+
+    <h3 class="cat" id="cat-tax"><span class="cnum">B</span> 세금 · 4대보험<span class="cdesc">— 5월·11월·1월에 얼마를 떼어 두어야 하나</span><span class="ccnt">5종</span></h3>
+    <div class="cards">
+
+      <article class="card">
+        <span class="num">05</span>
+        <h3>부가세 · 종합소득세 적립금</h3>
+        <p class="for">1인 사업자(일반·간이과세), 프리랜서·계약직 전문가</p>
+        <ul>
+          <li>매출·매입을 넣으면 <strong>매달 세금 통장에 옮길 금액</strong>(부가세분+종소세분)이 바로 나옴</li>
+          <li>반기별 부가세 납부액과 5월 종합소득세·지방소득세를 같은 화면에서</li>
+          <li>세금을 빼고 실제로 쓸 수 있는 돈(가용 순수익)과 매출 대비 세금 비중</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 166</span>
+          <span class="chip">일반·간이·프리랜서 3유형</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">적립금 계산기 열기</span>
+        <a class="stretch" href="05-vat-tax-reserve-calculator.html" aria-label="05 부가세·종합소득세 적립금 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">09</span>
+        <h3>연말정산 환급 · 추가납부 시뮬레이터</h3>
+        <p class="for">1월에 공제 신고서를 내는 직장인, 세무·인사 담당자</p>
+        <ul>
+          <li>총급여 → 근로소득공제 → 인적·카드 소득공제 → 세액공제 → 지방소득세까지 순서대로</li>
+          <li>신용카드 <strong>25% 문턱</strong>, 연금계좌 900만, 월세·의료비·기부금 공제 반영</li>
+          <li>기납부세액과 비교해 <strong>환급인지 추가납부인지</strong>를 히어로 카드 하나로</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 441</span>
+          <span class="chip">무작위 60건</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">시뮬레이터 열기</span>
+        <a class="stretch" href="09-year-end-tax-settlement-simulator.html" aria-label="09 연말정산 환급·추가납부 시뮬레이터 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">11</span>
+        <h3>프리랜서 3.3% vs 종합소득세 · 건보료</h3>
+        <p class="for">크몽·숨고 프리랜서, 3.3% 원천징수 인적용역자</p>
+        <ul>
+          <li>5월에 더 내거나 돌려받을 세금 — <strong>단순경비율 vs 장부</strong> 손익분기까지</li>
+          <li>11월부터 반영되는 <strong>지역가입자 건보료</strong>(장기요양 포함)</li>
+          <li>세후·건보료 후 실질 순수익과 실효 부담률, 노란우산·연금저축 절세 효과</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 657</span>
+          <span class="chip">무작위 60건</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="11-freelancer-tax-health-simulator.html" aria-label="11 프리랜서 3.3% 대 종합소득세·건보료 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">12</span>
+        <h3>2026 증여세 · 혼인·출산 공제</h3>
+        <p class="for">결혼·출산을 앞두고 부모 지원을 받는 사람, 증여 상담자</p>
+        <ul>
+          <li>관계별 증여재산공제 6관계 + <strong>혼인·출산 공제 1억</strong></li>
+          <li>10년 합산·기납부세액공제·신고세액공제 3%·세대생략 할증까지 순서대로</li>
+          <li>부담부증여 채무, <strong>양가 3억 비과세·10년 분할</strong> 비교</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 595</span>
+          <span class="chip">경계 6구간</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">시뮬레이터 열기</span>
+        <a class="stretch" href="12-gift-tax-marriage-simulator.html" aria-label="12 2026 증여세·혼인·출산 공제 시뮬레이터 열기"></a>
+      </article>
+
+      <article class="card">
+        <span class="num">14</span>
+        <h3>2026 퇴직연금(DC·DB·IRP) 수령 시뮬레이터</h3>
+        <p class="for">퇴직을 앞둔 직장인, IRP·연금 상담자</p>
+        <ul>
+          <li>일시금 vs <strong>연금 수령</strong>(5·10·15·20년·종신) 세후 실수령을 한 화면에서</li>
+          <li>2026년 신설 <strong>21년차 50% 감면</strong>과 <strong>연금수령한도</strong> 초과분 과세</li>
+          <li>사적연금 1,500만 원·종신 3.3%·세액공제분/미공제 재원 구분</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 6,144</span>
+          <span class="chip">무작위 40건</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">시뮬레이터 열기</span>
+        <a class="stretch" href="14-retirement-pension-irp-simulator.html" aria-label="14 2026 퇴직연금 수령 시뮬레이터 열기"></a>
+      </article>
+
+
+    </div>
+
+    <h3 class="cat" id="cat-life"><span class="cnum">C</span> 주거 · 노동 · 보험<span class="cdesc">— 계약·퇴직·청구 앞에서 손익을 따질 때</span><span class="ccnt">4종</span></h3>
+    <div class="cards">
+
+      <article class="card">
+        <span class="num">07</span>
+        <h3>전세 vs 월세 실질 주거비</h3>
+        <p class="for">전세·월세 사이에서 고민하는 세입자, 반전세 계약 예정자</p>
+        <ul>
+          <li>보증금은 돌려받는 돈 — 실제로 드는 비용만 <strong>월 기준</strong>으로 환산</li>
+          <li>전세는 대출이자·보증료·기회비용, 월세는 월세·관리비 차이 − 세액공제</li>
+          <li>두 값이 같아지는 <strong>손익분기 전세대출 금리</strong> + 금리 시나리오 6행</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 277</span>
+          <span class="chip">세액공제 예시 대조</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="07-jeonse-vs-wolse-calculator.html" aria-label="07 전세 대 월세 실질 주거비 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">08</span>
+        <h3>퇴직금 · 실업급여 · 조기재취업수당</h3>
+        <p class="for">퇴직·권고사직·계약만료를 앞둔 직장인, 노무·세무 상담자</p>
+        <ul>
+          <li>퇴직금(평균임금·미사용 연차수당)과 퇴직소득세</li>
+          <li>2026년 구직급여 <strong>상한 68,100원·하한 66,048원</strong>과 소정급여일수</li>
+          <li>재취업 시점별 <strong>조기재취업수당</strong>까지 회사·고용센터 금액을 한 화면에</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 378</span>
+          <span class="chip">무작위 60건</span>
+          <span class="chip">인쇄 3장</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="08-severance-unemployment-calculator.html" aria-label="08 퇴직금·실업급여·조기재취업수당 계산기 열기"></a>
+      </article>
+
+
+      <article class="card">
+        <span class="num">10</span>
+        <h3>4세대 실손보험 청구 유불리</h3>
+        <p class="for">도수치료·비급여 주사·MRI 청구를 앞둔 가입자, 손해사정·설계사</p>
+        <ul>
+          <li>직전 1년 비급여 보험금에 따른 <strong>5등급 할인·할증</strong>(100만·150만·300만 경계)</li>
+          <li>이번에 받을 보험금과 <strong>다음 해 보험료 인상</strong>·의료비 세액공제 감소를 함께</li>
+          <li>청구가 이득인지 손해인지 판정 + 손익분기점</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 488</span>
+          <span class="chip">5등급 경계</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">계산기 열기</span>
+        <a class="stretch" href="10-indemnity-insurance-claim-calculator.html" aria-label="10 4세대 실손보험 청구 유불리 계산기 열기"></a>
+      </article>
+
+      <article class="card">
+        <span class="num">13</span>
+        <h3>2026 주택·전세대출 한도 시뮬레이터</h3>
+        <p class="for">내 집 마련·전세를 앞둔 사람, 정책대출 상담자</p>
+        <ul>
+          <li>디딤돌·<strong>신생아 특례</strong>·보금자리론·버팀목(일반·청년·신혼) 11개 상품의 자격</li>
+          <li>소득·순자산·집값으로 <strong>한도(LTV·DTI)·금리·월 상환액</strong>을 한 번에</li>
+          <li><strong>시중은행 대비 연 이자 절감액</strong>과 상환방식·만기별 비교</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">브라우저 검사 699</span>
+          <span class="chip">무작위 60건</span>
+          <span class="chip">인쇄 2장</span>
+        </div>
+        <span class="go">시뮬레이터 열기</span>
+        <a class="stretch" href="13-housing-loan-limit-simulator.html" aria-label="13 2026 주택·전세대출 한도 시뮬레이터 열기"></a>
+      </article>
+
+
+    </div>
+
+    <h3 class="cat" id="cat-research"><span class="cnum">D</span> 시장조사<span class="cdesc">— 감이 아니라 출처 있는 비교</span><span class="ccnt">1종</span></h3>
+    <div class="cards">
+
+      <article class="card">
+        <span class="num">04</span>
+        <h3>경쟁사 가격 비교 시장조사 보고서</h3>
+        <p class="for">도구·플랫폼 도입을 검토하는 팀, 창업 준비 중인 대표</p>
+        <ul>
+          <li>협업·노트 SaaS 6종의 <strong>공개 요금제</strong>를 10인 기준 같은 단위로 환산</li>
+          <li>포지셔닝 맵, 요금표에 없는 비용 6가지, <strong>실행 제안 3개</strong></li>
+          <li>모든 수치에 출처 URL과 확인일, <strong>확인하지 못한 것</strong> 목록 포함</li>
+        </ul>
+        <div class="facts">
+          <span class="chip">본문 9개 장</span>
+          <span class="chip">인쇄·PDF</span>
+          <span class="chip">출처 7건</span>
+        </div>
+        <span class="go">보고서 열기</span>
+        <a class="stretch" href="04-competitor-research-sample.html" aria-label="04 경쟁사 가격 비교 시장조사 보고서 열기"></a>
+      </article>
+
+
+    </div>
+  </section>
+
+  <section id="cases">
+    <div class="sec-head"><h2>케이스 스터디 2종 — 같은 조건이면 이렇게 됩니다</h2><span class="hint">가정 · 계산 · 한계</span></div>
+
+    <p class="note" style="margin-top:0">
+      <strong>실제 고객 후기가 아닙니다.</strong> 아래 두 사례는 판매 실적이나 의뢰인 인터뷰가 아니라, 공개한 템플릿과 도구로 <strong>같은 조건을 재현한 시나리오</strong>입니다. 건수와 시급(12,000원)을 가정해 계산했고, 실제 건수를 알려 주시면 같은 계산을 그대로 해 드립니다.
+    </p>
+
+    <article class="case" style="margin-top:14px">
+      <p class="eyebrow mini">케이스 01 · 업무 자동화</p>
+      <h3>스마트스토어 문의·주문 자동화</h3>
+      <p class="sub">하루 문의 20~40건, 채널 2~3곳을 쓰는 스마트스토어·쇼핑몰·소규모 브랜드</p>
+
+      <div class="flow">
+        <div class="step"><p class="k">1 수집</p><p class="v">폼 · 메일 라벨</p><p class="n">부재중 자동응답 제외</p></div>
+        <div class="step"><p class="k">2 기록</p><p class="v">시트 1줄 · 중복 차단</p><p class="n">24시간 같은 문의 1건만</p></div>
+        <div class="step"><p class="k">3 배분</p><p class="v">담당자 순환 배분</p><p class="n">상태 드롭다운 4종</p></div>
+        <div class="step"><p class="k">4 알림·요약</p><p class="v">메일 · 슬랙</p><p class="n">매일 08:05 매출 요약</p></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <caption>하루 문의 30건 · 시급 12,000원 가정일 때 걸리는 시간</caption>
+          <thead>
+            <tr><th>업무</th><th>전</th><th>후</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>접수 확인 · 답변</td><td>10분</td><td>10분</td></tr>
+            <tr><td>시트에 옮겨 적기</td><td>12분</td><td class="ok">0분</td></tr>
+            <tr><td>담당자 배분 · 전달</td><td>5분</td><td class="ok">0분</td></tr>
+            <tr><td>어제 매출 요약</td><td>25분</td><td>5분</td></tr>
+            <tr><td><b>하루 합계</b></td><td><b>52분</b></td><td><b>15분</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><p class="b">월 13.5시간</p><p class="s">절감 · 월 162,000원 상당</p></div>
+        <div class="kpi"><p class="b">약 3주</p><p class="s">99,000원 구성 회수 기간</p></div>
+        <div class="kpi"><p class="b">395건</p><p class="s">앱스크립트 검사 통과</p></div>
+      </div>
+
+      <p class="fine">검증: 문의 자동화 동작 88건 · 매출 요약 93건을 포함해 395건 통과(2026-12-14 재실행). 한계: 실제 구글 서버가 아니라 API를 흉내 낸 대역에서 돌린 검증이라, 첫 실행은 고객 계정에서 함께 확인합니다. 구성: 업무 자동화 DELUXE 99,000원 · 5일 · 수정 2회(실수령 77,547원).</p>
+    </article>
+
+    <article class="case">
+      <p class="eyebrow mini">케이스 02 · 웹도구 + 업무 자동화</p>
+      <h3>대행사·프리랜서 견적·청구서 워크플로</h3>
+      <p class="sub">월 견적 10~20건, 청구서 15~25건을 다루는 1~3인 대행사·프리랜서</p>
+
+      <div class="flow">
+        <div class="step"><p class="k">1 입력</p><p class="v">프리셋 · 옵션 · 할증</p><p class="n">출장비 · 부가세 포함</p></div>
+        <div class="step"><p class="k">2 견적서</p><p class="v">복사 · 인쇄 · PDF</p><p class="n">금액 기준이 파일 하나로 고정</p></div>
+        <div class="step"><p class="k">3 상태 변경</p><p class="v">‘발행요청’ 선택</p><p class="n">설치형 편집 트리거</p></div>
+        <div class="step"><p class="k">4 발송·기록</p><p class="v">PDF 첨부 메일</p><p class="n">발송일시 · 오류 사유</p></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <caption>월 견적 12건 · 청구서 18건 · 시급 12,000원 가정일 때 걸리는 시간</caption>
+          <thead>
+            <tr><th>업무</th><th>전</th><th>후</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>견적 작성</td><td>18분/건</td><td>6분/건</td></tr>
+            <tr><td>청구서 작성 · 발송</td><td>12분/건</td><td class="ok">3분/건</td></tr>
+            <tr><td><b>월 합계</b></td><td><b>7.2시간</b></td><td><b>2.1시간</b></td></tr>
+            <tr><td>빠뜨린 청구서</td><td>월말에 몰림</td><td class="ok">상태값으로 바로 보임</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><p class="b">월 5.1시간</p><p class="s">절감 · 월 61,200원 상당</p></div>
+        <div class="kpi"><p class="b">약 3.7개월</p><p class="s">228,000원 구성 회수 기간</p></div>
+        <div class="kpi"><p class="b">178 + 87건</p><p class="s">계산 · 청구서 검사 통과</p></div>
+      </div>
+
+      <p class="fine">검증: 견적 계산 로직 178건, 청구서 동작 87건 통과(2026-12-14 재실행). 한계: PDF 렌더링 결과와 구글 계정 권한·할당량은 대역이 흉내 내지 못해, 납품 시 고객 계정에서 1회 실제 실행으로 확인합니다. 구성: 견적 도구 DELUXE 129,000원 + 청구서 자동화 DELUXE 99,000원(합계 228,000원 · 실수령 178,593원).</p>
+    </article>
+  </section>
+
+  <section id="templates">
+    <div class="sec-head"><h2>앱스크립트 실물 템플릿 3종</h2><span class="hint">CONFIG만 바꿔 10분 안에 시연</span></div>
+    <p class="lede" style="font-size:14.5px;max-width:70ch">샘플 코드가 아니라 시트·메일·드라이브·문서·트리거를 실제 API로 다루는 완성본입니다. 의뢰 내용에 맞춰 설정값과 열 순서만 바꾸면 그대로 납품합니다.</p>
+
+    <div class="tplgrid">
+      <article class="panelbox">
+        <p class="tplnum">01</p>
+        <h3>문의 접수 자동화</h3>
+        <ul>
+          <li>폼·메일 문의를 <b>시트 한 줄</b>로 기록하고 담당자에게 즉시 알림</li>
+          <li>같은 문의는 <b>24시간 안에 1건만</b>(SHA-256 키, 원문 개인정보 미저장)</li>
+          <li>담당자 순환 배분, 상태 드롭다운, 24시간 넘은 ‘신규’는 빨간 글씨</li>
+          <li>메일·슬랙 실패도 <b>‘알림상태’ 열에 기록</b> — 조용히 넘기지 않음</li>
+        </ul>
+        <p class="fine">동작 검사 88건 · 양식 제출 즉시 + 10분마다 메일함 확인</p>
+      </article>
+
+      <article class="panelbox">
+        <p class="tplnum">02</p>
+        <h3>매일 매출 요약</h3>
+        <ul>
+          <li>‘주문’ 시트는 <b>읽기만</b> 하고 어제 매출·주문·객단가를 집계</li>
+          <li>전일 대비 증감, 급감(−30%)·취소율(10%)·미처리 48시간 경고</li>
+          <li>매일 <b>08:05</b> 메일·슬랙 발송, ‘일일요약’ 시트에 하루 한 줄 누적</li>
+          <li>같은 날 다시 돌려도 줄이 늘지 않고, 밀린 날짜만 다시 발송</li>
+        </ul>
+        <p class="fine">동작 검사 93건 · 일별 시간 기반 트리거</p>
+      </article>
+
+      <article class="panelbox">
+        <p class="tplnum">03</p>
+        <h3>청구서 PDF 자동 발송</h3>
+        <ul>
+          <li>상태를 <b>‘발행요청’</b>으로 바꾸면 문서 템플릿 → PDF → 메일 첨부</li>
+          <li>이중 발송·동시 실행 차단, 발송 전 <b>PDF만 미리보기</b>(dryRun)</li>
+          <li>필수값·메일 한도 점검 실패는 ‘오류’와 사유를 남기고 발송 안 함</li>
+          <li>발송일시·PDF 링크·상태가 같은 줄에 기록</li>
+        </ul>
+        <p class="fine">동작 검사 87건 · 3종 합계 395건 통과</p>
+      </article>
+    </div>
+
+    <div class="cols" style="margin-top:14px">
+      <div class="panelbox">
+        <h3>설치 3단계 (3종 동일)</h3>
+        <ol>
+          <li><b>스크립트 상자</b> — 스프레드시트 → 확장 프로그램 → Apps Script에 파일 전체를 붙여넣고 저장</li>
+          <li><b>CONFIG 채우기</b> — 맨 위 설정 영역의 빈칸만 채움. 슬랙 웹훅 같은 비밀값은 <b>스크립트 속성</b>에 넣고 코드에는 쓰지 않음</li>
+          <li><b>트리거 설치</b> — 시트 메뉴의 ‘① 설치’를 누르면 설치형 트리거가 생성됨(시간대 Asia/Seoul 확인)</li>
+        </ol>
+        <p class="fine">단순 onEdit 트리거는 메일·드라이브 권한이 없어 조용히 실패합니다. 그래서 3종 모두 설치형 트리거를 씁니다.</p>
+      </div>
+      <div class="panelbox">
+        <h3>안전하게 쓰는 원칙</h3>
+        <ul>
+          <li><b>비밀번호를 받지 않습니다</b> — 고객 계정에서 직접 붙여넣고 실행, 권한 승인 창에서 쓰는 범위만 허용</li>
+          <li>웹훅·API 키는 코드에 넣지 않고 스크립트 속성으로</li>
+          <li>조건부 서식이 이미 있는 시트에 붙일 때는 서식 교체 여부를 먼저 확인</li>
+          <li>크롤링·캡차 우회·예매 선점처럼 약관을 어기는 자동화는 만들지 않습니다</li>
+        </ul>
+        <p class="fine">한계: 검증은 실제 구글 서버가 아닌 API 대역에서 했고, 첫 실행은 고객 계정에서 함께 확인합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="automation">
+    <div class="sec-head"><h2>자동화 사례 — 문의 메일이 순위표가 되는 과정</h2><span class="hint">구글시트 · Apps Script · n8n</span></div>
+    <div class="case">
+      <h3>Lead Intake &amp; Router</h3>
+      <p class="sub">문의 메일과 홈페이지 폼이 들어오면 이름·회사·예산·희망 시점을 뽑아 시트에 한 줄로 쌓고, 점수(0~100)와 우선순위(A~D)를 붙입니다. 유료 API도, LLM 호출도 쓰지 않는 <strong>규칙 기반</strong> 자동화라 비용이 0원이고, 규칙을 그대로 공개해 두었습니다.</p>
+
+      <div class="flow">
+        <div class="step"><p class="k">1 수집</p><p class="v">메일 라벨 · 웹훅</p><p class="n">자동응답·부재중은 건너뜀</p></div>
+        <div class="step"><p class="k">2 추출</p><p class="v">이름·회사·예산·시점</p><p class="n">통화 인식(USD/EUR/KRW)</p></div>
+        <div class="step"><p class="k">3 채점</p><p class="v">0~100점 · A~D</p><p class="n">공개된 규칙표</p></div>
+        <div class="step"><p class="k">4 기록·알림</p><p class="v">시트 1행 + 요약 1통</p><p class="n">중복 방지(Thread ID)</p></div>
+      </div>
+
+      <div class="tw">
+        <table>
+          <caption>샘플 문의 5건에 실제로 돌린 결과 (부재중 자동응답 1건은 제외됨)</caption>
+          <thead>
+            <tr><th>문의</th><th>회사</th><th>예산</th><th>시점</th><th>점수</th><th>우선순위</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Marta Ruiz</td><td>Northwind Studio</td><td>USD 1,200~2,000</td><td>1개월</td><td>64</td><td class="ok">A — 오늘 답장</td></tr>
+            <tr><td>Dev Patel</td><td>Bright Labs</td><td>USD 2,500~4,000</td><td>1~3개월</td><td>65</td><td class="ok">A — 오늘 답장</td></tr>
+            <tr><td>Anna Kovacs</td><td>RPM Logistics</td><td>EUR 800</td><td>1~3개월</td><td>45</td><td>B — 2일 내</td></tr>
+            <tr><td>(이름 없음)</td><td>—</td><td>—</td><td>미정</td><td>0</td><td>D — 낮은 의향</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">위 표는 손으로 쓴 예시가 아니라 파서를 실제로 돌린 출력(<span class="mono">sample-output.csv</span>)입니다. 날짜(2026-12-14)를 예산으로 잘못 읽지 않는지, 한 줄짜리 “엑셀 좀 해주세요”가 0점 D로 떨어지는지도 검사 항목에 넣었습니다.</p>
+
+      <div class="cols" style="margin-top:16px">
+        <div class="panelbox">
+          <h3>검증한 것</h3>
+          <ul>
+            <li>Apps Script 파서·채점 <b>60개 검사</b> 통과</li>
+            <li>n8n 워크플로 <b>78개 검사</b> 통과(그래프·트리거·응답 1개, Code 노드 단독 실행)</li>
+            <li>배포한 CSV가 실제 실행 결과와 일치</li>
+          </ul>
+        </div>
+        <div class="panelbox">
+          <h3>하지 않는 것 (미리 밝힘)</h3>
+          <ul>
+            <li>문의자에게 <b>자동 답장을 보내지 않습니다</b> — 사람이 확인하고 보냅니다</li>
+            <li>문장을 이해하지 않고 <b>패턴만 인식</b>합니다(애매한 예산 표현은 “미정” 처리)</li>
+            <li>실제 Gmail·Sheets 호출과 OAuth 화면은 이 환경에서 실행하지 못했습니다</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head"><h2>자주 묻는 질문 10</h2><span class="hint">답변은 그대로 복사해 쓰셔도 됩니다</span></div>
+    <div class="faq">
+      <details class="qa" open><summary>수정은 몇 번까지 되나요?</summary><div class="a"><p>무상 수정은 패키지별로 STANDARD 1회, DELUXE 2회, PREMIUM 3회입니다. 범위는 ‘처음 합의한 규칙·흐름 안에서 생긴 오류’와 ‘표시 형식·문구 변경’입니다. 규칙을 새로 추가하거나 연동 대상을 늘리는 것은 추가 작업이라 옵션(규칙 1개 +20,000원 / 연동 1곳 +20,000원) 또는 별도 견적으로 안내드립니다. 구매 확정 후 30일 동안은 횟수와 별개로 오류를 무상 수정합니다.</p></div></details>
+      <details class="qa"><summary>구글 계정 비밀번호를 드려야 하나요?</summary><div class="a"><p>아니요, 비밀번호는 받지 않습니다. 고객님 계정에서 스크립트를 직접 붙여넣고 실행하시고, 저는 개인정보를 가린 예시 데이터와 실행 결과 화면으로 확인합니다. 권한 승인 창에서는 스프레드시트·메일·드라이브·문서 범위만 허용하시면 되고, 스크립트가 실제로 쓰는 범위와 같습니다.</p></div></details>
+      <details class="qa"><summary>나중에 자동화가 멈추면 A/S 되나요?</summary><div class="a"><p>구매 확정 후 30일 동안은 오류를 무상으로 수정합니다. 그 이후 발생한 문제는 원인을 확인한 뒤, 단순 설정 문제면 무상으로 안내하고 수정이 필요한 경우 별도 견적을 드립니다. 멈추는 흔한 원인 3가지(트리거 삭제·만료, 메일 한도 소진·설정 누락, 데이터 형식 변경)와 확인 순서를 사용법 문서에 넣어 드립니다.</p></div></details>
+      <details class="qa"><summary>납기는 얼마나 걸리나요? 단축할 수 있나요?</summary><div class="a"><p>작업일은 STANDARD 3일, DELUXE 5일, PREMIUM 7일이고 기산점은 ‘범위 확정과 결제’ 이후입니다. 첫 결과물(예시 데이터로 돌린 화면)은 작업일 중간에 먼저 보여 드립니다. 2일 단축은 +30,000원으로 가능하지만, 고객님 확인에 필요한 시간은 줄일 수 없어 확인이 늦어지면 일정도 그만큼 밀립니다.</p></div></details>
+      <details class="qa"><summary>범위가 바뀌거나 취소하면 어떻게 되나요?</summary><div class="a"><p>처음 합의한 흐름 안의 작은 변경(문구·순서·표시 형식)은 무상 수정 횟수 안에서 처리하고, 새 규칙·새 연동·새 화면은 추가 옵션(규칙 1개 +20,000원 / 연동 1곳 +20,000원 / 계산식 1개 +25,000원) 또는 별도 견적으로 안내드립니다. 취소와 환불은 크몽·숨고의 거래 규정을 따르며, 정확한 금액은 주문 상태에서 확인해 안내드립니다. ‘일단 시작하고 범위는 나중에’ 진행은 하지 않습니다.</p></div></details>
+      <details class="qa"><summary>엑셀(VBA)로도 가능한가요?</summary><div class="a"><p>됩니다. 다만 특히 익숙한 것은 구글 스프레드시트와 Apps Script입니다. 엑셀은 ① 매크로(.xlsm) 실행이 허용된 환경인지 ② 파일이 원드라이브·팀즈 공유 드라이브에 있는지를 먼저 확인한 뒤 가능 여부를 솔직하게 말씀드립니다. 어려우면 그 이유와 대안(구글시트로 옮기는 방법, 수동 절차 축소)을 먼저 안내드립니다.</p></div></details>
+      <details class="qa"><summary>지금 쓰는 시트·데이터를 그대로 쓸 수 있나요?</summary><div class="a"><p>네, 그대로 씁니다. 원칙은 두 가지입니다. 원본 데이터는 읽기만 하고(예: ‘주문’ 시트를 읽어 ‘일일요약’ 새 시트에 하루 한 줄), 헤더는 고객님 시트 순서에 맞춥니다. 다만 이미 조건부 서식이 걸린 시트에 상태 색 자동 적용을 붙이면 기존 서식이 교체될 수 있어, 붙이기 전에 확인하고 서식을 새 시트로 분리하거나 색 적용만 끄고 진행합니다.</p></div></details>
+      <details class="qa"><summary>카카오톡으로 알림을 받을 수 있나요?</summary><div class="a"><p>기본 제공은 메일과 슬랙이고 둘 다 무료로 바로 연동됩니다. 카카오톡 자동 발송은 비즈니스 채널·알림톡 사업자 심사가 필요해 제한적이라, 업무 알림에는 슬랙 무료 워크스페이스 + 모바일 푸시를 권합니다. 문자(SMS)는 건당 요금이 발생해 별도 견적입니다.</p></div></details>
+      <details class="qa"><summary>AI로 만든 건가요? 검증은 어떻게 했나요?</summary><div class="a"><p>네, 제작 과정에서 AI 도구를 씁니다. 다만 일반적인 AI 출력을 그대로 납품하지는 않습니다. ① 문법 검사(스크립트 3종 문법 오류 0건) ② 정적 검사(미정의 변수·설정 키 오타·비밀값 하드코딩) ③ 동작 검사(구글 API를 흉내 낸 대역에서 시나리오 실행 268건, 문법·정적까지 합쳐 395건)를 거칩니다. 계산기류는 계산 로직만 떼어 예외값까지 178건으로 확인했고, 웹도구 샘플 14종까지 넓히면 실제 Chromium으로 10,259건을 돌려 실패 0을 확인했습니다. 일부러 결함을 넣어 검사기가 실제로 잡는지도 확인했습니다. 한계는 동작 검사가 실제 구글 서버가 아니라는 점입니다.</p></div></details>
+      <details class="qa"><summary>결과물 소유권과 비밀유지는 어떻게 되나요?</summary><div class="a"><p>결과물(스크립트·시트·HTML 파일·문서)은 대금이 정산되면 고객님이 자유롭게 쓰실 수 있고 수정·재배포도 가능합니다. 같은 결과물을 다른 고객에게 그대로 재판매하지 않고, 고객님 데이터를 예시·홍보에 쓰지 않습니다(가린 데이터로도 쓰지 않습니다). 비밀유지 약정이 필요하시면 요청 시 작성합니다.</p></div></details>
+    </div>
+  </section>
+
+  <section id="standard">
+    <div class="sec-head"><h2>모든 결과물에 공통으로 들어가는 것</h2><span class="hint">납품 규격</span></div>
+    <div class="cols">
+      <div class="panelbox">
+        <h3>만들 때 지키는 6가지</h3>
+        <ol>
+          <li><b>파일 하나</b> — HTML 한 개(또는 스크립트 + 시트 1개). 서버·빌드·설치 없음</li>
+          <li><b>외부 요청 0</b> — CDN·폰트·이미지·추적 코드를 넣지 않아 느려지지 않음</li>
+          <li><b>휴대폰 먼저</b> — 입력칸과 결과가 한 화면 폭에 들어가게 배치</li>
+          <li><b>인쇄 스타일</b> — 견적서·보고서는 PDF로 바로 저장되게 분리</li>
+          <li><b>키보드·라벨</b> — 라벨과 결과를 화면 읽기 프로그램이 읽도록</li>
+          <li><b>면책 문구</b> — 계산 가정과 한계를 화면 안에 적음</li>
+        </ol>
+      </div>
+      <div class="panelbox">
+        <h3>진행 순서</h3>
+        <ol>
+          <li><b>문의</b> — 지금 하는 일의 순서 3줄 + 예시 파일 1개</li>
+          <li><b>범위 확정</b> — 패키지·납기·수정 횟수를 문서로 합의</li>
+          <li><b>샘플 먼저</b> — 예시 값으로 돌린 결과 화면을 먼저 공유</li>
+          <li><b>납품</b> — 파일 + 사용법 1장 + 테스트 방법</li>
+        </ol>
+        <p class="fine">계산식은 파일 위쪽 설정 영역에 모아 두고, 어느 줄을 고치면 되는지 설명서에 적어 드립니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>솔직하게 먼저 말씀드립니다.</strong> 판매 실적과 후기는 아직 없습니다. 대신 <strong>직접 만든 샘플과 통과한 검사 항목</strong>으로 판단하실 수 있게 준비했습니다. 위 14개 파일은 전부 지금 열어서 확인하실 수 있고, 같은 방식으로 의뢰인 업종·계산식에 맞춰 다시 만듭니다.
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>2026-12-15 기준</strong> · 위 14개 샘플은 실제로 동작하는 파일이며, 입력값은 브라우저 안에서만 계산됩니다(서버 전송 없음).</p>
+    <p>이 페이지는 포트폴리오 열람용이며, 견적·일정 문의는 크몽·숨고 메시지로 받습니다. 외부 결제·외부 연락처를 안내하지 않습니다.</p>
+    <p class="mono">로컬 자동 검사 10,983건 전부 통과 = 계산·화면 로직 230 · 05~14 실제 Chromium 10,029 · 허브·사본 통합 403 · 사이트 구조 검증 321 (2026-12-15 재실행)</p>
+  </footer>
+
+</div>
+</body>
+</html>

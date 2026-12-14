@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협업·노트 SaaS 6종 공개 요금제 비교 | 경쟁사 가격 비교 시장조사 샘플 보고서</title>
+<meta name="description" content="Notion·Slack·Asana·ClickUp·플로우·네이버웍스의 공개 요금제를 2026-12-14 기준으로 읽고, 10인 팀이 실제로 내는 월 비용을 같은 단위로 환산한 경쟁사 가격 비교 샘플 보고서입니다. 출처 URL과 확인하지 못한 항목을 함께 적었습니다.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#eef0f5;
+    --paper:#ffffff;
+    --panel-2:#f5f7fa;
+    --ink:#111827;
+    --ink-2:#414c5c;
+    --ink-3:#6b7280;
+    --line:#e3e7ee;
+    --line-2:#c8d0dd;
+    --brand:#1d4ed8;
+    --brand-2:#1e3a8a;
+    --brand-soft:#eaf0ff;
+    --good:#0f7a4d;
+    --good-soft:#e6f6ee;
+    --warn:#8a5200;
+    --warn-soft:#fff5e3;
+    --bad:#b42318;
+    --bad-soft:#fdecea;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 12px 30px rgba(16,24,40,.08);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1016; --paper:#161b23; --panel-2:#1d232d; --ink:#eef1f6; --ink-2:#c2cad6;
+      --ink-3:#94a0b0; --line:#28303c; --line-2:#3b4553; --brand:#8aa7ff; --brand-2:#b9c8ff;
+      --brand-soft:#1a2338; --good:#63d6a0; --good-soft:#122b21; --warn:#e7b46a;
+      --warn-soft:#2b2214; --bad:#f3958a; --bad-soft:#2d1a18;
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 12px 32px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.62}
+  .wrap{max-width:940px;margin:0 auto;padding:24px 16px 72px}
+  a{color:var(--brand);text-decoration-thickness:1px;text-underline-offset:2px;word-break:break-all}
+  h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.25;margin:0}
+  p{margin:0 0 10px}
+  .sheet{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 30px;margin:0 0 18px}
+  @media (max-width:620px){.sheet{padding:20px 16px}}
+
+  /* ---------- cover ---------- */
+  .cover{border-top:5px solid var(--brand)}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+  .cover h1{font-size:clamp(26px,4.2vw,38px);margin:10px 0 8px}
+  .cover .sub{font-size:clamp(15px,2vw,17px);color:var(--ink-2);max-width:52ch;margin:0}
+  .metagrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+  @media (max-width:760px){.metagrid{grid-template-columns:1fr 1fr}}
+  .metagrid div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-2)}
+  .metagrid .k{font-size:11px;font-weight:800;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;margin:0 0 3px}
+  .metagrid .v{font-size:13.5px;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+  .metagrid .v small{display:block;font-weight:600;color:var(--ink-3);font-size:11.5px;margin-top:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .btn{appearance:none;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink);
+       font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:9px;cursor:pointer}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  .btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .toast{font-size:12.5px;font-weight:700;color:var(--good);align-self:center;min-height:1em}
+  .sampleflag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:6px;
+    background:var(--warn-soft);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+
+  /* ---------- headings ---------- */
+  .sec-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--line-2);padding-bottom:8px;margin-bottom:16px}
+  .sec-num{font-size:12px;font-weight:900;color:var(--brand);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+  .sec-head h2{font-size:19px}
+  .sec-head .hint{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-weight:700}
+  h3{font-size:15.5px;margin:20px 0 8px}
+  h3:first-of-type{margin-top:4px}
+  h4{font-size:13.5px;margin:14px 0 6px;color:var(--ink-2)}
+  .lead{font-size:14.5px;color:var(--ink-2);margin:0 0 14px}
+
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 18px}
+  @media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:var(--panel-2)}
+  .kpi .k{font-size:11px;font-weight:800;color:var(--ink-3);margin:0 0 2px}
+  .kpi .v{font-size:clamp(19px,2.6vw,24px);font-weight:800;letter-spacing:-.03em;margin:0;font-variant-numeric:tabular-nums}
+  .kpi .n{font-size:11.5px;color:var(--ink-3);margin:3px 0 0;line-height:1.4}
+
+  /* ---------- lists ---------- */
+  ol.findings{margin:0;padding-left:0;list-style:none;counter-reset:f}
+  ol.findings li{counter-increment:f;position:relative;padding:12px 0 12px 38px;border-top:1px solid var(--line)}
+  ol.findings li:first-child{border-top:0;padding-top:2px}
+  ol.findings li::before{content:counter(f);position:absolute;left:0;top:12px;width:24px;height:24px;border-radius:7px;
+    background:var(--brand-soft);color:var(--brand-2);font-size:12px;font-weight:900;display:grid;place-items:center}
+  ol.findings li:first-child::before{top:2px}
+  ol.findings b{color:var(--ink)}
+  .num{font-variant-numeric:tabular-nums;font-weight:800}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:11.5px;color:var(--ink-3);padding:0 0 7px;line-height:1.45}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11px;font-weight:800;color:var(--ink-3);background:var(--panel-2);border-bottom:1px solid var(--line-2);white-space:nowrap}
+  tbody tr:hover{background:color-mix(in srgb,var(--brand) 4%,transparent)}
+  tbody tr.hl td,tbody tr.hl th{background:var(--brand-soft)}
+  tfoot td,tfoot th{font-weight:800;border-top:2px solid var(--line-2);background:var(--panel-2)}
+  td .sub,th .sub{display:block;font-size:11px;font-weight:600;color:var(--ink-3);margin-top:1px}
+  .pos{color:var(--good);font-weight:700}
+  .neg{color:var(--bad);font-weight:700}
+  .nowrap{white-space:nowrap}
+  .center{text-align:center}
+  .fine{font-size:11.5px;color:var(--ink-3);line-height:1.5;margin:8px 0 0}
+
+  /* ---------- matrix ---------- */
+  table.matrix td,table.matrix th{text-align:center;white-space:nowrap}
+  table.matrix td:first-child,table.matrix th:first-child{text-align:left;white-space:normal}
+  .mark{font-size:15px;line-height:1}
+  .mark.full{color:var(--good)}
+  .mark.part{color:var(--warn)}
+  .mark.none{color:var(--ink-3)}
+  .mark.unknown{color:var(--ink-3);font-weight:700}
+
+  /* ---------- positioning plot ---------- */
+  .plot{position:relative;height:300px;border:1px solid var(--line);border-radius:11px;background:
+    linear-gradient(to top,var(--panel-2),transparent 60%),var(--paper);margin:8px 0 6px}
+  .plot .axis-x{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:var(--ink-3)}
+  .plot .axis-y{position:absolute;left:6px;top:8px;bottom:26px;width:14px;font-size:11px;color:var(--ink-3);
+    writing-mode:vertical-rl;transform:rotate(180deg)}
+  .plot .q{position:absolute;font-size:10.5px;color:var(--ink-3);opacity:.75}
+  .plot .grid-line{position:absolute;left:32px;right:12px;border-top:1px dashed var(--line-2)}
+  .dot{position:absolute;transform:translate(-50%,50%);font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;
+    border:1px solid var(--line-2);background:var(--paper);white-space:nowrap;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .dot i{font-style:normal;font-weight:700;color:var(--ink-3);font-size:10px;margin-left:4px}
+  .dot.a{border-color:color-mix(in srgb,var(--brand) 40%,transparent);background:var(--brand-soft);color:var(--brand-2)}
+  .dot.b{border-color:color-mix(in srgb,var(--good) 40%,transparent);background:var(--good-soft);color:var(--good)}
+
+  /* ---------- callouts ---------- */
+  .note{border:1px solid var(--line-2);border-left:3px solid var(--brand);background:var(--brand-soft);
+    border-radius:9px;padding:11px 13px;font-size:12.5px;color:var(--ink-2);margin:14px 0}
+  .note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .note strong{color:var(--ink)}
+  .note p:last-child{margin-bottom:0}
+
+  /* ---------- proposal cards ---------- */
+  .play{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin:0 0 12px;background:var(--panel-2)}
+  .play .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:6px}
+  .play .tag{font-size:10.5px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:5px;background:var(--brand);color:#fff}
+  .play h3{margin:0;font-size:15px}
+  .play .when{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+  .play dl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;margin:8px 0 0;font-size:12.5px}
+  .play dt{font-weight:800;color:var(--ink-3)}
+  .play dd{margin:0;color:var(--ink-2)}
+  @media (max-width:560px){.play dl{grid-template-columns:1fr}.play dt{margin-top:6px}}
+
+  footer.report{margin-top:8px;font-size:11.5px;color:var(--ink-3);line-height:1.6}
+  .hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @page{size:A4;margin:14mm}
+  @media print{
+    html,body{background:#fff;color:#000}
+    body{font-size:9.6pt;line-height:1.5}
+    .wrap{max-width:none;padding:0}
+    .sheet{box-shadow:none;border:0;border-radius:0;padding:0 0 10mm;margin:0}
+    .sheet + .sheet{break-before:page}
+    .pb{break-before:page}
+    .toolbar,.hidden{display:none !important}
+    .kpis,.metagrid{gap:3mm}
+    .kpi,.metagrid div{border:1px solid #bbb;background:#fafafa !important}
+    thead{display:table-header-group}
+    .tw{overflow:visible}
+    table{font-size:8.6pt}
+    th,td{padding:3.4pt 4pt;border-color:#ccc}
+    thead th{background:#f0f2f5 !important}
+    tbody tr.hl td,tbody tr.hl th{background:#eef3ff !important}
+    tbody tr:hover{background:none}
+    .note,.play,.plot,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .plot{height:62mm}
+    .play,.note,.plot,table,.kpi{break-inside:avoid}
+    a{color:#000;text-decoration:none}
+    a[href^="http"]::after{content:" (" attr(href) ")";font-size:7.6pt;color:#555;word-break:break-all}
+    .dateline{font-size:8pt;color:#555}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============================================================ COVER -->
+<section class="sheet cover" id="cover">
+  <p class="eyebrow">시장조사 · 경쟁사 가격 비교 보고서</p>
+  <h1>협업·노트 SaaS 6종<br>공개 요금제 비교</h1>
+  <p class="sub">국내 2종·글로벌 4종의 요금 페이지를 같은 날 읽고, 10인 팀이 실제로 내는 월 비용을 <strong>인당 월 원화</strong> 한 단위로 환산했습니다. 가격표에 적히지 않은 비용까지 함께 적었습니다.</p>
+
+  <div class="metagrid">
+    <div>
+      <p class="k">기준일</p>
+      <p class="v">2026-12-14<small>모든 가격을 이 날 직접 읽음</small></p>
+    </div>
+    <div>
+      <p class="k">비교 대상</p>
+      <p class="v">6개 서비스<small>노션 · Slack · Asana · ClickUp · 플로우 · 네이버웍스</small></p>
+    </div>
+    <div>
+      <p class="k">환산 기준</p>
+      <p class="v">10인 · 연 결제<small>부가세 제외, 월 단위</small></p>
+    </div>
+    <div>
+      <p class="k">환율</p>
+      <p class="v">1,325.55원 / USD<small>2026-12-13 고시, 시장 기준</small></p>
+    </div>
+  </div>
+
+  <p style="margin-top:18px"><span class="sampleflag">샘플 결과물</span> <span style="font-size:12.5px;color:var(--ink-3)">이 문서는 실제 의뢰 결과물이 아니라 형식을 보여주기 위한 샘플입니다. 금액은 각 서비스의 <strong>공개 요금 페이지에 표시된 정가</strong>만 사용했고, 출처 URL과 확인일은 8장에 모았습니다.</span></p>
+
+  <div class="toolbar">
+    <button class="btn primary" type="button" id="printBtn">인쇄 · PDF 저장</button>
+    <button class="btn" type="button" id="copyBtn">한 페이지 요약 복사</button>
+    <span class="toast" id="toast" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="hidden" id="summaryText">협업·노트 SaaS 6종 공개 요금제 비교 (기준일 2026-12-14, 10인·연 결제·부가세 제외)
+
+1) 같은 '협업툴'인데 10인 기준 월 비용은 30,000원(네이버웍스 Lite)에서 145,680원(Asana Starter)까지 4.9배 차이가 난다.
+2) 국내 2종의 인당 단가는 3,000~9,000원으로 글로벌 4종(9,610~14,568원)보다 평균 51% 낮다. 대신 문서 모델·연동 생태계가 다르다.
+3) 연 결제로 바꾸는 것만으로 17.1~25.0%가 줄어든다. 10인 ClickUp Core 기준 연 477,240원.
+4) 실제 청구액을 흔드는 것은 정가가 아니라 AI 크레딧 소진, 최소 인원(플로우 5인), 무료 플랜의 제한이다.
+5) 30명 이하 팀은 네이버웍스 Free(0원)로 먼저 2주 써 볼 수 있다. 유료 전환은 그 뒤에 결정해도 늦지 않다.
+6) Notion+Slack 조합(월 228,660원)을 플로우 Standard(월 140,000원)로 바꾸면 연 1,063,920원이 줄지만, 이관 공수에 따라 회수 기간이 6.8~16.9개월로 갈린다.
+
+계산: 인당 월 원화 = ROUND(달러 단가 × 1,325.55), 총액 = 인당 단가 × 인원. 출처는 각 서비스 공개 요금 페이지(2026-12-14 확인).</div>
+</section>
+
+<!-- ============================================================ 1. SUMMARY -->
+<section class="sheet" id="summary">
+  <div class="sec-head"><span class="sec-num">01</span><h2>한 페이지 요약</h2><span class="hint">먼저 읽을 것</span></div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <p class="k">10인 월 최저</p>
+      <p class="v" data-calc="naverworks.entry_annual*10" data-fmt="krw">30,000원</p>
+      <p class="n">네이버웍스 Lite<br>인당 3,000원</p>
+    </div>
+    <div class="kpi">
+      <p class="k">10인 월 최고</p>
+      <p class="v" data-calc="asana.entry_annual*10" data-fmt="krw">145,680원</p>
+      <p class="n">Asana Starter<br>최저의 4.9배</p>
+    </div>
+    <div class="kpi">
+      <p class="k">도구 통합 시 연 절감</p>
+      <p class="v" data-calc="((notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10)*12" data-fmt="krw">1,063,920원</p>
+      <p class="n">Notion+Slack → 플로우 Standard<br>(10인 기준)</p>
+    </div>
+    <div class="kpi">
+      <p class="k">무료로 버티는 구간</p>
+      <p class="v">30명 이하</p>
+      <p class="n">네이버웍스 Free<br>0원</p>
+    </div>
+  </div>
+
+  <ol class="findings">
+    <li><b>같은 단위로 놓고 보면 차이가 믿기 어려울 만큼 큽니다.</b> 6종 모두 “인당 월”로 표시하지만, 10인 기준 월 비용은 <span class="num" data-calc="naverworks.entry_annual*10" data-fmt="krw">30,000원</span>에서 <span class="num" data-calc="asana.entry_annual*10" data-fmt="krw">145,680원</span>까지 <span class="num" data-calc="asana.entry_annual/naverworks.entry_annual" data-fmt="ratio1">4.9배</span> 벌어집니다. 정가만 보고 “비싸다/싸다”를 말하면 반은 틀립니다.</li>
+    <li><b>국내 2종은 단가가 낮습니다. 평균 <span class="num" data-calc="(avg(notion.entry_annual,slack.entry_annual,asana.entry_annual,clickup.entry_annual)-avg(flow.entry_annual,naverworks.entry_annual))/avg(notion.entry_annual,slack.entry_annual,asana.entry_annual,clickup.entry_annual)*100" data-fmt="pct0">51%</span> 낮습니다.</b> 글로벌 4종의 인당 평균은 <span class="num" data-calc="avg(notion.entry_annual,slack.entry_annual,asana.entry_annual,clickup.entry_annual)" data-fmt="krw">12,341원</span>, 국내 2종은 <span class="num" data-calc="avg(flow.entry_annual,naverworks.entry_annual)" data-fmt="krw">6,000원</span>입니다. 다만 그 가격에는 문서 데이터베이스(Notion)나 앱 2,600종(Slack) 같은 대체재가 없습니다.</li>
+    <li><b>가장 빨리 돈을 줄이는 방법은 플랜 교체가 아니라 결제 주기입니다.</b> 연 결제 전환만으로 <span class="num">17.1%</span>(Slack)~<span class="num">25.0%</span>(ClickUp·플로우·네이버웍스)가 줄어듭니다. 10인 ClickUp Core 기준 월 <span class="num" data-calc="clickup.entry_monthly*10-clickup.entry_annual*10" data-fmt="krw">39,770원</span>, 연 <span class="num" data-calc="(clickup.entry_monthly-clickup.entry_annual)*10*12" data-fmt="krw">477,240원</span>입니다. 단, 연 약정에는 해지 위약금이 붙습니다(네이버웍스 FAQ 명시).</li>
+    <li><b>정가를 흔드는 것은 세 가지입니다 — AI 크레딧, 최소 인원, 무료 플랜의 벽.</b> AI는 이제 요금표 밖에서 과금됩니다(Notion 좌석당 1,500크레딧, Asana 요청당 $0.50, 플로우 인당 500크레딧). 플로우는 최소 5인이라 3인 팀이 쓰면 실질 인당 단가가 1.67배가 됩니다.</li>
+    <li><b>지금 당장 0원으로 시작할 수 있는 구간이 있습니다.</b> 30명 이하 팀은 네이버웍스 Free(0원)로 메신저·캘린더·게시판을 먼저 옮겨 볼 수 있고, 2인 이하 팀은 Asana Personal이 무료입니다. 2주 파일럿 뒤에 유료 전환을 결정해도 늦지 않습니다.</li>
+  </ol>
+
+  <div class="note">
+    <strong>이 보고서를 읽는 순서.</strong> ① 3장에서 여섯 서비스의 요금 구조가 어떻게 다른지 보고 → ② 4장에서 같은 단위로 환산된 금액을 확인하고 → ③ 6장에서 정가에 안 적힌 비용을 확인한 뒤 → ④ 7장의 세 가지 제안 중 하나를 고르십시오. 8장에는 <em>확인하지 못한 것</em>을 그대로 적었습니다.
+  </div>
+</section>
+
+<!-- ============================================================ 2. METHOD -->
+<section class="sheet" id="method">
+  <div class="sec-head"><span class="sec-num">02</span><h2>조사 설계</h2><span class="hint">무엇을 어떻게 확인했나</span></div>
+
+  <h3>이 보고서가 답하는 질문 3개</h3>
+  <table>
+    <thead><tr><th style="width:44px">번호</th><th>질문</th><th style="width:34%">답이 나오는 곳</th></tr></thead>
+    <tbody>
+      <tr><td class="center">Q1</td><td>10인 팀이 같은 조건(연 결제·부가세 제외)에서 실제로 내는 월 비용은 얼마인가</td><td>4장 환산표</td></tr>
+      <tr><td class="center">Q2</td><td>가격 차이는 기능 차이로 설명되는가, 아니면 시장 차이인가</td><td>5장 포지셔닝·기능 매트릭스</td></tr>
+      <tr><td class="center">Q3</td><td>이번 분기에 돈을 덜 쓰면서 손해를 최소화하는 선택은 무엇인가</td><td>7장 제안 3개</td></tr>
+    </tbody>
+  </table>
+
+  <h3>방법 4단계</h3>
+  <table>
+    <thead><tr><th style="width:34px">#</th><th>한 일</th><th style="width:38%">결과</th></tr></thead>
+    <tbody>
+      <tr><td class="center">1</td><td>의뢰인이 실제로 검토하는 6개 서비스를 국내·글로벌로 나눠 선정</td><td>국내 2종, 글로벌 4종</td></tr>
+      <tr><td class="center">2</td><td>각 서비스의 <strong>공식 요금 페이지만</strong> 열어 플랜명·단가·무료 조건·최소 인원·AI 과금 방식을 기록 (2026-12-14)</td><td>요금 12개 플랜, 조건 18개 항목</td></tr>
+      <tr><td class="center">3</td><td>모든 단가를 “인당 월 원화”로 환산. 달러는 같은 날 환율로 계산하고 반올림 규칙을 부록에 고정</td><td>환산표 2종(4장)</td></tr>
+      <tr><td class="center">4</td><td>정가에 없는 비용(크레딧·최소 인원·약정 위약금·환율)을 별도 장으로 분리하고, 결정 가능한 제안 3개로 정리</td><td>6~7장</td></tr>
+    </tbody>
+  </table>
+
+  <h3>무엇이 검증되었고, 무엇이 아닌가</h3>
+  <table>
+    <thead><tr><th style="width:50%">검증됨</th><th>검증되지 않음</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>각 플랜의 공개 단가, 무료 플랜 조건, 최소 인원, AI 과금 방식(요금 페이지 표기 기준)</td>
+        <td>로그인·결제 화면에서만 보이는 금액, 볼륨/엔터프라이즈 협상가, 프로모션 종료 후 가격, 실제 세금계산서 발행 조건</td>
+      </tr>
+      <tr>
+        <td>환산 계산(달러 → 원화, 인원 곱셈, 할인율) — 부록의 식으로 재계산 가능</td>
+        <td>기능의 실제 사용성, 마이그레이션 소요 시간, 지원 응답 속도</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <strong>금액을 읽을 때 지켜야 할 세 가지.</strong> ① 표의 모든 금액은 <strong>부가세(VAT) 제외</strong>입니다. 국내 사업자에게는 여기에 10%가 붙습니다. ② 달러 표시 서비스는 <strong>카드 결제 환율</strong>과 해외 결제 수수료(보통 1~2%)가 추가됩니다. ③ 표는 <strong>정가</strong>이며, Slack은 2026-12-14 현재 “3개월 50% 할인” 프로모션을 함께 표시하고 있습니다(계산에서 제외).
+  </div>
+</section>
+
+<!-- ============================================================ 3. SNAPSHOT -->
+<section class="sheet" id="snapshot">
+  <div class="sec-head"><span class="sec-num">03</span><h2>경쟁사 스냅샷</h2><span class="hint">6개 서비스 · 2026-12-14 확인</span></div>
+
+  <p class="lead">요금 구조가 서로 다르다는 점을 먼저 확인해야 합니다. 같은 “인당 월”이라도 <strong>무료 플랜의 범위</strong>, <strong>최소 인원</strong>, <strong>AI 사용료를 매기는 방식</strong>이 전부 다릅니다.</p>
+
+  <div class="tw">
+  <table>
+    <caption>표 3-1. 서비스별 요금 구조 (괄호는 요금 페이지 표기 그대로)</caption>
+    <thead>
+      <tr>
+        <th>서비스</th><th>과금 단위</th><th>무료 플랜 조건</th><th>최저 유료 플랜</th><th class="center">최소 인원</th><th>AI 과금 방식</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Notion<span class="sub">미국 · 노트/문서</span></th>
+        <td>좌석 1인 / 월</td>
+        <td>무료 플랜(이미지·첨부 각 5MB, 게스트 10명)</td>
+        <td>Plus</td>
+        <td class="center">1인</td>
+        <td>Business부터 좌석당 Standard 1,500크레딧 + Select 500크레딧. 초과분은 크레딧 구매</td>
+      </tr>
+      <tr>
+        <th scope="row">Slack<span class="sub">미국 · 메신저</span></th>
+        <td>사용자 1인 / 월</td>
+        <td>무료 플랜(메시지 90일 이력, 앱 10개, 1:1 허들)</td>
+        <td>Pro</td>
+        <td class="center">1인</td>
+        <td>Pro에도 AI 요약·검색 포함. Business+ Slackbot은 사용자당 주 15개 메시지 제한</td>
+      </tr>
+      <tr>
+        <th scope="row">Asana<span class="sub">미국 · 업무관리</span></th>
+        <td>사용자 1인 / 월</td>
+        <td>Personal 무료(사용자 2명까지)</td>
+        <td>Starter</td>
+        <td class="center">1인</td>
+        <td>AI 요청 1건당 $0.50(선불 팩) 또는 $0.60(종량). 플랜에 요청 소량 포함</td>
+      </tr>
+      <tr>
+        <th scope="row">ClickUp<span class="sub">미국 · 업무관리</span></th>
+        <td>사용자 1인 / 월</td>
+        <td>Free Forever(저장 60MB, 스페이스 5개)</td>
+        <td>Core</td>
+        <td class="center">1인</td>
+        <td>Core 1,000크레딧/인, Business 1,500크레딧/인. 회사 단위로 합산 사용</td>
+      </tr>
+      <tr>
+        <th scope="row">플로우<span class="sub">한국 · 올인원 협업</span></th>
+        <td>인당 / 월</td>
+        <td>무료 플랜 없음(카드 등록 없이 체험 후 결정)</td>
+        <td>Starter</td>
+        <td class="center">5인</td>
+        <td>리패턴 AI 인당 월 500크레딧(Starter)~5,000크레딧(Pro), 회사 단위 합산</td>
+      </tr>
+      <tr>
+        <th scope="row">네이버웍스<span class="sub">한국 · 올인원 협업</span></th>
+        <td>구성원 1인 / 월</td>
+        <td>Free 플랜 30명까지 0원(공용 5GB, 통화 4명)</td>
+        <td>Lite</td>
+        <td class="center">1인</td>
+        <td>Standard Plus에 AI 부가 기능 포함(과금 상세는 페이지에 없음)</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ “최저 유료 플랜”은 요금 페이지에서 가장 낮은 금액의 유료 플랜입니다. 업체가 권하는 상위 플랜은 4-3에서 따로 비교합니다. 무료 플랜은 이름만 같은 것이 아니어서, 저장공간·이력 보관·인원 제한을 함께 읽어야 합니다.</p>
+
+  <h3>표 3-1에서 바로 읽히는 세 가지</h3>
+  <table>
+    <thead><tr><th style="width:30%">구조 차이</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td><strong>올인원 vs 단품</strong></td><td>플로우·네이버웍스는 메신저·메일·업무·위키를 한 요금제에 넣습니다. Notion·Slack·Asana는 각자 한 영역만 잘하고, 나머지는 다른 서비스를 붙여야 합니다. 그래서 “인당 단가”만 비교하면 단품 쪽이 항상 싸 보입니다.</td></tr>
+      <tr><td><strong>무료 플랜의 성격</strong></td><td>네이버웍스 Free는 <strong>30명까지 영구 무료</strong>, Asana Personal은 <strong>2명까지 무료</strong>입니다. 둘 다 “체험”이 아니라 실제로 쓸 수 있는 무료 구간이라, 소규모 팀은 유료 전환 없이도 운영이 가능합니다.</td></tr>
+      <tr><td><strong>AI는 요금표 밖</strong></td><td>6종 중 4종이 크레딧·건당 과금을 씁니다. 정가가 같아도 AI 사용량이 많으면 청구액이 갈립니다. 2026년 요금표에서 가장 자주 바뀌는 부분이기도 합니다.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 4. NORMALISED -->
+<section class="sheet" id="normalised">
+  <div class="sec-head"><span class="sec-num">04</span><h2>같은 기준으로 환산</h2><span class="hint">10인 · 연 결제 · 부가세 제외</span></div>
+
+  <h3>4-1. 인당 월 단가 (연 결제 vs 월 결제)</h3>
+  <div class="tw">
+  <table>
+    <caption>표 4-1. 인당 월 단가와 결제 주기에 따른 차이 · 달러 단가는 1,325.55원/USD로 환산</caption>
+    <thead>
+      <tr><th>서비스</th><th>플랜</th><th>연 결제</th><th>월 결제</th><th>연 결제 절감</th><th>비고</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Notion</th><td>Plus</td>
+        <td data-seat="notion.entry_annual" data-fmt="krw">13,256원</td>
+        <td data-seat="notion.entry_monthly" data-fmt="krw">—</td>
+        <td data-disc="notion" data-fmt="pct1">—</td>
+        <td>페이지에 연 결제 단가만 표기</td>
+      </tr>
+      <tr>
+        <th scope="row">Slack</th><td>Pro</td>
+        <td data-seat="slack.entry_annual" data-fmt="krw">9,610원</td>
+        <td data-seat="slack.entry_monthly" data-fmt="krw">11,599원</td>
+        <td data-disc="slack" data-fmt="pct1">17.1%</td>
+        <td>3개월 50% 프로모션 별도</td>
+      </tr>
+      <tr>
+        <th scope="row">Asana</th><td>Starter</td>
+        <td data-seat="asana.entry_annual" data-fmt="krw">14,568원</td>
+        <td data-seat="asana.entry_monthly" data-fmt="krw">17,882원</td>
+        <td data-disc="asana" data-fmt="pct1">18.5%</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <th scope="row">ClickUp</th><td>Core</td>
+        <td data-seat="clickup.entry_annual" data-fmt="krw">11,930원</td>
+        <td data-seat="clickup.entry_monthly" data-fmt="krw">15,907원</td>
+        <td data-disc="clickup" data-fmt="pct1">25.0%</td>
+        <td>정가 $12에서 $9로 인하 표기</td>
+      </tr>
+      <tr>
+        <th scope="row">플로우</th><td>Starter</td>
+        <td data-seat="flow.entry_annual" data-fmt="krw">9,000원</td>
+        <td data-seat="flow.entry_monthly" data-fmt="krw">12,000원</td>
+        <td data-disc="flow" data-fmt="pct1">25.0%</td>
+        <td>최소 5인</td>
+      </tr>
+      <tr>
+        <th scope="row">네이버웍스</th><td>Lite</td>
+        <td data-seat="naverworks.entry_annual" data-fmt="krw">3,000원</td>
+        <td data-seat="naverworks.entry_monthly" data-fmt="krw">4,000원</td>
+        <td data-disc="naverworks" data-fmt="pct1">25.0%</td>
+        <td>세금 별도 표기</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ Notion은 이 요금 페이지에서 월 결제 단가를 확인하지 못했습니다(8장 참조). “—”는 값이 0이라는 뜻이 아니라 <em>페이지에서 확인할 수 없었다</em>는 뜻입니다.</p>
+
+  <h3>4-2. 인원별 월 총액</h3>
+  <div class="tw">
+  <table>
+    <caption>표 4-2. 5인 · 10인 · 30인이 냈을 때의 월 청구액(연 결제, 부가세 제외) = 인당 단가 × 인원</caption>
+    <thead>
+      <tr><th>서비스 (플랜)</th><th>인당</th><th>5인</th><th>10인</th><th>30인</th><th>연 환산(10인)</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Notion (Plus)</th><td data-seat="notion.entry_annual" data-fmt="krw">13,256원</td><td data-total="notion.entry_annual" data-people="5" data-fmt="krw">66,280원</td><td data-total="notion.entry_annual" data-people="10" data-fmt="krw">132,560원</td><td data-total="notion.entry_annual" data-people="30" data-fmt="krw">397,680원</td><td data-calc="notion.entry_annual*10*12" data-fmt="krw">1,590,720원</td></tr>
+      <tr><th scope="row">Slack (Pro)</th><td data-seat="slack.entry_annual" data-fmt="krw">9,610원</td><td data-total="slack.entry_annual" data-people="5" data-fmt="krw">48,050원</td><td data-total="slack.entry_annual" data-people="10" data-fmt="krw">96,100원</td><td data-total="slack.entry_annual" data-people="30" data-fmt="krw">288,300원</td><td data-calc="slack.entry_annual*10*12" data-fmt="krw">1,153,200원</td></tr>
+      <tr><th scope="row">Asana (Starter)</th><td data-seat="asana.entry_annual" data-fmt="krw">14,568원</td><td data-total="asana.entry_annual" data-people="5" data-fmt="krw">72,840원</td><td data-total="asana.entry_annual" data-people="10" data-fmt="krw">145,680원</td><td data-total="asana.entry_annual" data-people="30" data-fmt="krw">437,040원</td><td data-calc="asana.entry_annual*10*12" data-fmt="krw">1,748,160원</td></tr>
+      <tr><th scope="row">ClickUp (Core)</th><td data-seat="clickup.entry_annual" data-fmt="krw">11,930원</td><td data-total="clickup.entry_annual" data-people="5" data-fmt="krw">59,650원</td><td data-total="clickup.entry_annual" data-people="10" data-fmt="krw">119,300원</td><td data-total="clickup.entry_annual" data-people="30" data-fmt="krw">357,900원</td><td data-calc="clickup.entry_annual*10*12" data-fmt="krw">1,431,600원</td></tr>
+      <tr class="hl"><th scope="row">플로우 (Starter)</th><td data-seat="flow.entry_annual" data-fmt="krw">9,000원</td><td data-total="flow.entry_annual" data-people="5" data-fmt="krw">45,000원</td><td data-total="flow.entry_annual" data-people="10" data-fmt="krw">90,000원</td><td data-total="flow.entry_annual" data-people="30" data-fmt="krw">270,000원</td><td data-calc="flow.entry_annual*10*12" data-fmt="krw">1,080,000원</td></tr>
+      <tr class="hl"><th scope="row">네이버웍스 (Lite)</th><td data-seat="naverworks.entry_annual" data-fmt="krw">3,000원</td><td data-total="naverworks.entry_annual" data-people="5" data-fmt="krw">15,000원</td><td data-total="naverworks.entry_annual" data-people="10" data-fmt="krw">30,000원</td><td data-total="naverworks.entry_annual" data-people="30" data-fmt="krw">90,000원</td><td data-calc="naverworks.entry_annual*10*12" data-fmt="krw">360,000원</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ 플로우는 최소 5인부터 계약되므로 5인 미만 팀은 이 표의 5인 금액이 실제 하한입니다. 네이버웍스 Lite는 메신저 중심 플랜이라 메일·드라이브가 빠져 있습니다(Standard부터 포함). 4-3의 상위 플랜과 함께 보십시오.</p>
+
+  <h3>4-3. 업체가 권하는 상위 플랜은 얼마인가</h3>
+  <div class="tw">
+  <table>
+    <caption>표 4-3. 최저 유료 플랜과 상위(권장) 플랜의 10인 기준 월 비용 비교</caption>
+    <thead>
+      <tr><th>서비스</th><th>최저 플랜</th><th>10인 월</th><th>상위 플랜</th><th>10인 월</th><th>차이</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Notion</th><td>Plus</td><td data-total="notion.entry_annual" data-people="10" data-fmt="krw">132,560원</td><td>Business</td><td data-total="notion.top_annual" data-people="10" data-fmt="krw">265,110원</td><td class="pos" data-calc="notion.top_annual*10-notion.entry_annual*10" data-fmt="krw">132,550원</td></tr>
+      <tr><th scope="row">Slack</th><td>Pro</td><td data-total="slack.entry_annual" data-people="10" data-fmt="krw">96,100원</td><td>Business+</td><td data-total="slack.top_annual" data-people="10" data-fmt="krw">198,830원</td><td class="pos" data-calc="slack.top_annual*10-slack.entry_annual*10" data-fmt="krw">102,730원</td></tr>
+      <tr><th scope="row">Asana</th><td>Starter</td><td data-total="asana.entry_annual" data-people="10" data-fmt="krw">145,680원</td><td>Advanced</td><td data-total="asana.top_annual" data-people="10" data-fmt="krw">331,250원</td><td class="pos" data-calc="asana.top_annual*10-asana.entry_annual*10" data-fmt="krw">185,570원</td></tr>
+      <tr><th scope="row">ClickUp</th><td>Core</td><td data-total="clickup.entry_annual" data-people="10" data-fmt="krw">119,300원</td><td>Business</td><td data-total="clickup.top_annual" data-people="10" data-fmt="krw">225,340원</td><td class="pos" data-calc="clickup.top_annual*10-clickup.entry_annual*10" data-fmt="krw">106,040원</td></tr>
+      <tr><th scope="row">플로우</th><td>Starter</td><td data-total="flow.entry_annual" data-people="10" data-fmt="krw">90,000원</td><td>Standard</td><td data-total="flow.top_annual" data-people="10" data-fmt="krw">140,000원</td><td class="pos" data-calc="flow.top_annual*10-flow.entry_annual*10" data-fmt="krw">50,000원</td></tr>
+      <tr><th scope="row">네이버웍스</th><td>Lite</td><td data-total="naverworks.entry_annual" data-people="10" data-fmt="krw">30,000원</td><td>Standard</td><td data-total="naverworks.top_annual" data-people="10" data-fmt="krw">70,000원</td><td class="pos" data-calc="naverworks.top_annual*10-naverworks.entry_annual*10" data-fmt="krw">40,000원</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ 네이버웍스는 Standard로 올려야 메일·드라이브·프로젝트가 붙습니다. 즉 “협업 전체를 한 곳에서”라는 조건으로 비교하면 Lite가 아니라 Standard(10인 월 70,000원)가 실제 비교 대상입니다. 그래도 6종 중 가장 낮습니다.</p>
+
+  <div class="note">
+    <strong>4장의 결론.</strong> 10인 팀 기준으로 ① 메신저만 필요하면 Slack Pro(<span class="num" data-total="slack.entry_annual" data-people="10" data-fmt="krw">96,100원</span>), ② 문서·위키만 필요하면 Notion Plus(<span class="num" data-total="notion.entry_annual" data-people="10" data-fmt="krw">132,560원</span>), ③ 업무관리만 필요하면 ClickUp Core(<span class="num" data-total="clickup.entry_annual" data-people="10" data-fmt="krw">119,300원</span>)가 각 영역의 기준선입니다. ④ 이 셋을 한 요금제로 묶으려면 플로우 Standard(<span class="num" data-total="flow.top_annual" data-people="10" data-fmt="krw">140,000원</span>) 또는 네이버웍스 Standard(<span class="num" data-total="naverworks.top_annual" data-people="10" data-fmt="krw">70,000원</span>)가 후보입니다. <strong>단품 두 개를 쓰는 순간 올인원보다 비싸지는 지점이 여기입니다</strong>(5-2에서 계산).
+  </div>
+</section>
+
+<!-- ============================================================ 5. POSITIONING -->
+<section class="sheet" id="positioning">
+  <div class="sec-head"><span class="sec-num">05</span><h2>포지셔닝</h2><span class="hint">가격이 다른 이유</span></div>
+
+  <h3>5-1. 가격 × 포함 범위</h3>
+  <p class="lead">가로축은 10인 월 비용(연 결제), 세로축은 6개 기능(메신저·문서·업무·메일·화상·게스트) 중 요금 페이지에 포함으로 표기된 정도입니다. <strong>오른쪽 아래</strong>로 갈수록 “한 영역만 잘하는데 비싼” 서비스, <strong>왼쪽 위</strong>로 갈수록 “여러 영역을 한 가격에” 주는 서비스입니다.</p>
+
+  <div class="plot" role="img" aria-label="10인 월 비용과 포함 기능 수를 축으로 한 6개 서비스 포지셔닝 맵. 네이버웍스가 가장 왼쪽(저가), Asana가 가장 오른쪽(고가), ClickUp과 플로우가 가장 위(포함 범위 넓음).">
+    <span class="axis-y">포함 범위 넓음 ↑</span>
+    <span class="grid-line" style="bottom:50%"></span>
+    <span class="q" style="left:34px;top:10px">올인원 · 저가</span>
+    <span class="q" style="right:14px;top:10px">올인원 · 고가</span>
+    <span class="q" style="left:34px;bottom:30px">단품 · 저가</span>
+    <span class="q" style="right:14px;bottom:30px">단품 · 고가</span>
+    <span class="axis-x">10인 월 비용(연 결제) 낮음 → 높음</span>
+
+    <span class="dot b" data-pos="naverworks" data-score="4.0" style="left:5.0%;bottom:61.3%">네이버웍스</span>
+    <span class="dot b" data-pos="flow" data-score="5.5" style="left:49.1%;bottom:81.3%">플로우</span>
+    <span class="dot a" data-pos="slack" data-score="4.0" style="left:53.6%;bottom:61.3%">Slack</span>
+    <span class="dot a" data-pos="clickup" data-score="5.5" style="left:70.6%;bottom:81.3%">ClickUp</span>
+    <span class="dot a" data-pos="notion" data-score="3.0" style="left:80.4%;bottom:48.0%">Notion</span>
+    <span class="dot a" data-pos="asana" data-score="2.5" style="left:90.0%;bottom:41.3%">Asana</span>
+  </div>
+  <p class="fine" style="margin-top:10px">그래프의 가로 위치가 뜻하는 값(10인 월 · 연 결제): 네이버웍스 <span class="num" data-total="naverworks.entry_annual" data-people="10" data-fmt="krw">30,000원</span> · 플로우 <span class="num" data-total="flow.entry_annual" data-people="10" data-fmt="krw">90,000원</span> · Slack <span class="num" data-total="slack.entry_annual" data-people="10" data-fmt="krw">96,100원</span> · ClickUp <span class="num" data-total="clickup.entry_annual" data-people="10" data-fmt="krw">119,300원</span> · Notion <span class="num" data-total="notion.entry_annual" data-people="10" data-fmt="krw">132,560원</span> · Asana <span class="num" data-total="asana.entry_annual" data-people="10" data-fmt="krw">145,680원</span></p>
+  <p class="fine">※ 세로 위치는 6개 기능의 포함 정도를 점수화한 값입니다(포함 1 · 부분 0.5 · 미확인 0.5 · 없음 0, 최대 6점). 판단이 아니라 <strong>요금 페이지 표기를 그대로 센 값</strong>이며, 산식은 부록에 있습니다. 파란 점 = 글로벌, 초록 점 = 국내.</p>
+
+  <h3>5-2. 단품을 조합하면 얼마가 되는가</h3>
+  <div class="tw">
+  <table>
+    <caption>표 5-1. “메신저 + 문서·업무”를 함께 쓰는 가장 흔한 조합의 10인 기준 월 비용</caption>
+    <thead><tr><th>조합</th><th>구성</th><th>인당 합계</th><th>10인 월</th><th>10인 연</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">글로벌 단품 2개</th>
+        <td>Notion Plus + Slack Pro</td>
+        <td data-calc="notion.entry_annual+slack.entry_annual" data-fmt="krw">22,866원</td>
+        <td data-calc="(notion.entry_annual+slack.entry_annual)*10" data-fmt="krw">228,660원</td>
+        <td data-calc="(notion.entry_annual+slack.entry_annual)*10*12" data-fmt="krw">2,743,920원</td>
+      </tr>
+      <tr class="hl">
+        <th scope="row">국내 올인원</th>
+        <td>플로우 Standard</td>
+        <td data-seat="flow.top_annual" data-fmt="krw">14,000원</td>
+        <td data-total="flow.top_annual" data-people="10" data-fmt="krw">140,000원</td>
+        <td data-calc="flow.top_annual*10*12" data-fmt="krw">1,680,000원</td>
+      </tr>
+      <tr class="hl">
+        <th scope="row">국내 올인원</th>
+        <td>네이버웍스 Standard</td>
+        <td data-seat="naverworks.top_annual" data-fmt="krw">7,000원</td>
+        <td data-total="naverworks.top_annual" data-people="10" data-fmt="krw">70,000원</td>
+        <td data-calc="naverworks.top_annual*10*12" data-fmt="krw">840,000원</td>
+      </tr>
+      <tfoot>
+        <tr><th scope="row">차이</th><td>글로벌 조합 − 플로우 Standard</td><td>—</td><td class="neg" data-calc="(notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10" data-fmt="krw">88,660원</td><td class="neg" data-calc="((notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10)*12" data-fmt="krw">1,063,920원</td></tr>
+      </tfoot>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ 같은 조건(10인·연 결제·부가세 제외)입니다. 단, Notion+Slack 조합과 플로우 Standard가 제공하는 기능은 같지 않습니다. Notion의 데이터베이스·템플릿과 Slack의 앱 2,600종은 대체되지 않습니다.</p>
+
+  <h3>5-3. 기능 포함 범위 (요금 페이지 표기 기준)</h3>
+  <div class="tw">
+  <table class="matrix">
+    <caption>표 5-2. 최저 유료 플랜 기준. ●포함 ○부분 —없음 ?표기 없음</caption>
+    <thead>
+      <tr><th>서비스</th><th>메신저</th><th>문서·위키</th><th>업무</th><th>메일</th><th>화상</th><th>외부 게스트</th><th>합계</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Notion (Plus)</th>
+        <td data-feat="notion.messenger"><span class="mark none">—</span></td>
+        <td data-feat="notion.doc"><span class="mark full">●</span></td>
+        <td data-feat="notion.task"><span class="mark full">●</span></td>
+        <td data-feat="notion.mail"><span class="mark none">—</span></td>
+        <td data-feat="notion.video"><span class="mark none">—</span></td>
+        <td data-feat="notion.guest"><span class="mark full">●</span></td>
+        <td data-score="notion">3.0</td>
+      </tr>
+      <tr>
+        <th scope="row">Slack (Pro)</th>
+        <td data-feat="slack.messenger"><span class="mark full">●</span></td>
+        <td data-feat="slack.doc"><span class="mark part">○</span></td>
+        <td data-feat="slack.task"><span class="mark part">○</span></td>
+        <td data-feat="slack.mail"><span class="mark none">—</span></td>
+        <td data-feat="slack.video"><span class="mark full">●</span></td>
+        <td data-feat="slack.guest"><span class="mark full">●</span></td>
+        <td data-score="slack">4.0</td>
+      </tr>
+      <tr>
+        <th scope="row">Asana (Starter)</th>
+        <td data-feat="asana.messenger"><span class="mark none">—</span></td>
+        <td data-feat="asana.doc"><span class="mark none">—</span></td>
+        <td data-feat="asana.task"><span class="mark full">●</span></td>
+        <td data-feat="asana.mail"><span class="mark none">—</span></td>
+        <td data-feat="asana.video"><span class="mark unknown">?</span></td>
+        <td data-feat="asana.guest"><span class="mark full">●</span></td>
+        <td data-score="asana">2.5</td>
+      </tr>
+      <tr>
+        <th scope="row">ClickUp (Core)</th>
+        <td data-feat="clickup.messenger"><span class="mark full">●</span></td>
+        <td data-feat="clickup.doc"><span class="mark full">●</span></td>
+        <td data-feat="clickup.task"><span class="mark full">●</span></td>
+        <td data-feat="clickup.mail"><span class="mark part">○</span></td>
+        <td data-feat="clickup.video"><span class="mark full">●</span></td>
+        <td data-feat="clickup.guest"><span class="mark full">●</span></td>
+        <td data-score="clickup">5.5</td>
+      </tr>
+      <tr>
+        <th scope="row">플로우 (Starter)</th>
+        <td data-feat="flow.messenger"><span class="mark full">●</span></td>
+        <td data-feat="flow.doc"><span class="mark full">●</span></td>
+        <td data-feat="flow.task"><span class="mark full">●</span></td>
+        <td data-feat="flow.mail"><span class="mark full">●</span></td>
+        <td data-feat="flow.video"><span class="mark unknown">?</span></td>
+        <td data-feat="flow.guest"><span class="mark full">●</span></td>
+        <td data-score="flow">5.5</td>
+      </tr>
+      <tr>
+        <th scope="row">네이버웍스 (Lite)</th>
+        <td data-feat="naverworks.messenger"><span class="mark full">●</span></td>
+        <td data-feat="naverworks.doc"><span class="mark part">○</span></td>
+        <td data-feat="naverworks.task"><span class="mark part">○</span></td>
+        <td data-feat="naverworks.mail"><span class="mark none">—</span></td>
+        <td data-feat="naverworks.video"><span class="mark full">●</span></td>
+        <td data-feat="naverworks.guest"><span class="mark full">●</span></td>
+        <td data-score="naverworks">4.0</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine">※ ○(부분)의 예: Slack 캔버스는 문서 편집용이 아니라 공유용이고, 리스트는 표 형태의 작업 관리입니다. 네이버웍스 게시판은 위키가 아닙니다. ClickUp 메일은 “Email in ClickUp”(수신 메일 연동)으로, 별도 메일 서비스가 아닙니다. ? 는 요금 페이지에 해당 기능 표기가 없어 <strong>미확인</strong>이라는 뜻입니다.</p>
+
+  <h3>5-4. 가격 차이를 만드는 네 가지 축</h3>
+  <table>
+    <thead><tr><th style="width:26%">축</th><th>무엇이 갈리나</th><th style="width:30%">의사결정에 미치는 영향</th></tr></thead>
+    <tbody>
+      <tr><td><strong>문서 모델</strong></td><td>Notion·ClickUp은 문서 안에 데이터베이스를 넣어 “표 + 문서”를 같이 씁니다. Slack·네이버웍스는 대화와 게시판이 중심입니다.</td><td>문서 수십 개를 표·필터·관계형으로 관리한다면 Notion/ClickUp 계열이 사실상 필수입니다.</td></tr>
+      <tr><td><strong>연동 생태계</strong></td><td>Slack은 앱 2,600종을 요금 페이지에 내세웁니다. 국내 2종은 자체 기능 완결성으로 승부합니다.</td><td>이미 쓰는 도구가 5개 이상이고 자동화를 붙일 계획이면 Slack의 값이 정당화됩니다.</td></tr>
+      <tr><td><strong>AI 사용 방식</strong></td><td>크레딧(Notion·ClickUp·플로우) vs 건당 과금(Asana) vs 플랜 포함(Slack).</td><td>AI를 매일 쓰는 팀은 크레딧 소진 속도를 2주간 재보고 결정해야 합니다. 안 재면 3개월 뒤 청구서가 다릅니다.</td></tr>
+      <tr><td><strong>결제·세무</strong></td><td>국내 2종은 원화 결제·세금계산서 발행을 표기합니다. 글로벌 4종은 카드 결제가 기본입니다.</td><td>비용 처리(세금계산서 필요 여부)가 구매 가능 여부를 가르는 경우가 실제로 많습니다.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================================ 6. HIDDEN COSTS -->
+<section class="sheet" id="hidden-costs">
+  <div class="sec-head"><span class="sec-num">06</span><h2>요금표에 안 적힌 비용</h2><span class="hint">여기서 청구서가 갈린다</span></div>
+
+  <p class="lead">정가 인상은 1년에 한두 번이지만, 아래 여섯 가지는 <strong>매달</strong> 청구액을 바꿉니다. 실제 도입에서 예산을 넘기는 원인은 대부분 이쪽입니다.</p>
+
+  <table>
+    <thead><tr><th style="width:24%">항목</th><th>내용</th><th style="width:30%">확인 방법</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>① AI 크레딧 소진</strong></td>
+        <td>Notion Business는 좌석당 1,500 Standard 크레딧, ClickUp Core는 1,000크레딧, 플로우 Starter는 인당 500크레딧입니다. 표준 작업 1회에 크레딧이 여러 개 들어가는 경우가 있어 “몇 회분”으로 환산해 봐야 합니다.</td>
+        <td>파일럿 2주 동안 실제 사용량을 보고, 월 크레딧 × 인원으로 계산</td>
+      </tr>
+      <tr>
+        <td><strong>② 최소 인원</strong></td>
+        <td>플로우는 최소 5인부터입니다. 3인 팀이 쓰면 45,000원을 내고 인당으로는 15,000원이 됩니다(표기 단가 9,000원의 1.67배).</td>
+        <td>계약 화면에서 최소 좌석 수 확인</td>
+      </tr>
+      <tr>
+        <td><strong>③ 무료 플랜의 벽</strong></td>
+        <td>Slack 무료는 90일 이력만 남고, Notion 무료는 이미지·첨부가 각 5MB, ClickUp 무료는 저장 60MB, Asana 무료는 2명까지입니다. “무료로 충분하다”는 판단은 이 숫자로만 검증됩니다.</td>
+        <td>3일간 실제 파일을 올려 보고 용량·이력 제한에 부딪히는지 확인</td>
+      </tr>
+      <tr>
+        <td><strong>④ 연 약정 위약금</strong></td>
+        <td>네이버웍스는 “연간 계약 중 해지 시 위약금”을 FAQ에 명시합니다. 연 결제는 17~25% 싸지만, 1년 안에 팀 구조가 바뀔 가능성이 있으면 그만큼 위험입니다.</td>
+        <td>약관·FAQ의 해지 조항을 결제 전에 캡처</td>
+      </tr>
+      <tr>
+        <td><strong>⑤ 환율·카드 수수료</strong></td>
+        <td>달러 결제 서비스는 카드 청구 환율과 해외 결제 수수료(통상 1~2%)가 붙습니다. 이 보고서의 환산은 시장 환율 1,325.55원 기준이므로 실제 청구액은 ±2% 정도 흔들립니다.</td>
+        <td>첫 달 청구서로 실효 단가를 역산</td>
+      </tr>
+      <tr>
+        <td><strong>⑥ 프로모션 종료</strong></td>
+        <td>Slack은 2026-12-14 현재 “3개월 50% 할인”을 표시합니다. 이 표의 금액에는 반영하지 않았습니다. 할인 기간이 끝나면 정가로 돌아갑니다.</td>
+        <td>결제 화면에서 할인 적용 기간·종료 후 금액 확인</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <strong>예산을 세울 때의 실무 규칙.</strong> 표의 금액에 <strong>①번(AI 크레딧)은 20~40%</strong>, <strong>⑤번(환율·수수료)은 2%</strong>를 더해 상한을 잡으십시오. 그리고 <strong>③번(무료 플랜의 벽)</strong>에 부딪히는 시점을 먼저 확인하면, 불필요한 상위 플랜 전환을 한 번은 막을 수 있습니다.
+  </div>
+</section>
+
+<!-- ============================================================ 7. RECOMMENDATIONS -->
+<section class="sheet" id="recommendations">
+  <div class="sec-head"><span class="sec-num">07</span><h2>실행 제안 3가지</h2><span class="hint">이번 주 · 이번 달 · 이번 분기</span></div>
+
+  <p class="lead">세 가지는 택일이 아니라 순서입니다. 1번으로 재고, 2번으로 줄이고, 3번에서 구조를 바꿉니다. 각 제안에 <strong>예상 금액</strong>과 <strong>확인할 것</strong>을 함께 적었습니다.</p>
+
+  <div class="play">
+    <div class="top"><span class="tag">제안 1</span><h3>0원으로 2주 파일럿 — 유료 결제는 그 뒤에</h3><span class="when">이번 주 · 비용 0원</span></div>
+    <p style="font-size:13px;color:var(--ink-2)">10~30인 팀이면 <strong>네이버웍스 Free(30명까지 0원)</strong>로 메신저·캘린더·게시판을 먼저 옮기고, 문서 3개는 <strong>Notion 무료</strong>로 옮겨 봅니다. 2주 뒤 두 가지를 셉니다: ① 주당 줄어든 확인 전화·메일 수 ② 무료 플랜의 제한(용량·이력)에 부딪힌 횟수.</p>
+    <dl>
+      <dt>예상 금액</dt><dd>0원. 유료로 넘어갈 경우의 상한은 10인·월 <span class="num" data-total="naverworks.entry_annual" data-people="10" data-fmt="krw">30,000원</span>(네이버웍스 Lite)입니다.</dd>
+      <dt>확인할 것</dt><dd>Free 플랜의 공용 5GB가 2주 안에 차는지, 화상 통화 4명 제한이 실제 회의 인원과 맞는지.</dd>
+      <dt>하지 말 것</dt><dd>파일럿 전에 연 결제로 1년을 약정하는 것. 파일럿의 목적은 “쓸지”를 정하는 것이지 “싸게 사는” 것이 아닙니다.</dd>
+    </dl>
+  </div>
+
+  <div class="play">
+    <div class="top"><span class="tag">제안 2</span><h3>결제 주기만 바꿔서 연 47만 원 줄이기</h3><span class="when">이번 달 · 즉시 절감</span></div>
+    <p style="font-size:13px;color:var(--ink-2)">이미 유료를 쓰고 있다면, 플랜을 바꾸기 전에 <strong>월 결제 → 연 결제</strong>만 먼저 검토하십시오. 6종 모두 연 결제가 <span class="num">17.1%</span>~<span class="num">25.0%</span> 쌉니다. 10인 ClickUp Core 기준으로 월 <span class="num" data-calc="clickup.entry_monthly*10-clickup.entry_annual*10" data-fmt="krw">39,770원</span>, 연 <span class="num" data-calc="(clickup.entry_monthly-clickup.entry_annual)*10*12" data-fmt="krw">477,240원</span> 차이입니다.</p>
+    <dl>
+      <dt>예상 절감</dt><dd>10인 기준 연 <span class="num" data-calc="(naverworks.entry_monthly-naverworks.entry_annual)*10*12" data-fmt="krw">120,000원</span>~<span class="num" data-calc="(clickup.entry_monthly-clickup.entry_annual)*10*12" data-fmt="krw">477,240원</span>(서비스별). 30인 ClickUp이면 연 <span class="num" data-calc="(clickup.entry_monthly-clickup.entry_annual)*30*12" data-fmt="krw">1,431,720원</span>입니다.</dd>
+      <dt>확인할 것</dt><dd>최소 인원(플로우 5인), 해지 위약금, 좌석 회수·추가 시 일할 계산 방식, 프로모션이 끝나는 시점.</dd>
+      <dt>하지 말 것</dt><dd>1년 안에 팀 규모가 30% 이상 바뀔 계획이 있는데 연 약정을 거는 것. 이 경우 위약금이 절감액을 넘을 수 있습니다.</dd>
+    </dl>
+  </div>
+
+  <div class="play">
+    <div class="top"><span class="tag">제안 3</span><h3>단품 2개를 올인원 1개로 — 연 106만 원, 회수는 공수에 달림</h3><span class="when">이번 분기 · 구조 변경</span></div>
+    <p style="font-size:13px;color:var(--ink-2)">Notion Plus + Slack Pro 조합(10인 월 <span class="num" data-calc="(notion.entry_annual+slack.entry_annual)*10" data-fmt="krw">228,660원</span>)을 플로우 Standard(월 <span class="num" data-total="flow.top_annual" data-people="10" data-fmt="krw">140,000원</span>)로 바꾸면 월 <span class="num" data-calc="(notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10" data-fmt="krw">88,660원</span>, 연 <span class="num" data-calc="((notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10)*12" data-fmt="krw">1,063,920원</span>이 줄어듭니다. 문제는 이관입니다. 문서 <strong>60시간</strong>을 옮기는 데 <strong>24시간(시급 25,000원 기준 60만 원)</strong>이 들면 <span class="num" data-calc="600000/(((notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10)*12)*12" data-fmt="months1">6.8개월</span>, <strong>60시간</strong>(150만 원)이면 <span class="num" data-calc="1500000/(((notion.entry_annual+slack.entry_annual)*10-flow.top_annual*10)*12)*12" data-fmt="months1">16.9개월</span>에 회수됩니다.</p>
+    <dl>
+      <dt>예상 절감</dt><dd>연 1,063,920원(플로우 Standard 기준). 네이버웍스 Standard로 가면 연 <span class="num" data-calc="((notion.entry_annual+slack.entry_annual)*10-naverworks.top_annual*10)*12" data-fmt="krw">1,903,920원</span>.</dd>
+      <dt>먼저 확인</dt><dd>① Notion 데이터베이스·템플릿을 실제로 몇 개 쓰는가 ② Slack 앱 2,600종 중 실제로 쓰는 게 있는가. 둘 다 “거의 없다”면 이관이 쉽고, 하나라도 “매일 쓴다”면 이 제안은 접는 게 맞습니다.</dd>
+      <dt>하지 말 것</dt><dd>절감액만 보고 이관 공수를 빼고 계산하는 것. 위 숫자처럼 회수 기간이 3배 차이 납니다.</dd>
+    </dl>
+  </div>
+
+  <div class="note">
+    <strong>한 줄 결론.</strong> 지금 10인 팀이 할 일은 <strong>① 이번 주에 무료 플랜으로 2주 파일럿을 시작하고, ② 이번 달에 결제 주기만 점검하고, ③ 이관 공수를 재본 뒤에 도구 통합을 결정하는 것</strong>입니다. 순서를 바꾸면 3번의 절감액이 1번의 실패 비용으로 날아갑니다.
+  </div>
+</section>
+
+<!-- ============================================================ 8. GAPS -->
+<section class="sheet" id="gaps">
+  <div class="sec-head"><span class="sec-num">08</span><h2>확인하지 못한 것</h2><span class="hint">이 보고서의 한계</span></div>
+
+  <p class="lead">보고서의 신뢰도는 <strong>무엇을 모르는지 적어 두는지</strong>로 갈립니다. 아래 항목은 이번 조사에서 확인하지 못했거나, 확인했지만 표에 넣지 않은 것입니다.</p>
+
+  <div class="tw">
+  <table>
+    <caption>표 8-1. 미확인 항목과 확인 방법</caption>
+    <thead><tr><th style="width:24%">항목</th><th>왜 중요한가</th><th style="width:32%">확인 방법</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Notion 월 결제 단가</strong></td><td>연 결제 할인율을 계산할 수 없어 표 4-1에서 “—”로 두었습니다. 표기상 “연간 플랜 최대 20% 할인”만 확인됩니다.</td><td>Notion 결제 화면에서 월간 선택 시 표시되는 금액</td></tr>
+      <tr><td><strong>엔터프라이즈·볼륨 협상가</strong></td><td>20인 이상, 3년 약정에서는 공개 정가와 다른 견적이 나옵니다.</td><td>각 서비스 영업 문의(견적서 요청)</td></tr>
+      <tr><td><strong>세금계산서 발행 조건</strong></td><td>글로벌 4종의 원화 결제·세금계산서 발행 가능 여부는 요금 페이지에 없습니다. 비용 처리 방식이 구매 결정을 가르는 경우가 많습니다.</td><td>결제 담당자에게 문의, 또는 리셀러 견적 비교</td></tr>
+      <tr><td><strong>AI 크레딧 실제 소진량</strong></td><td>“크레딧 1,500”이 업무 몇 건인지는 사용 패턴에 따라 달라집니다.</td><td>2주 파일럿에서 사용량 로그 확인</td></tr>
+      <tr><td><strong>데이터 상주 위치</strong></td><td>요금 페이지에는 플로우의 “구축형·공공 클라우드(CSAP)” 정도만 표기됩니다. 보안 검토가 필요한 조직은 별도 확인이 필요합니다.</td><td>보안 백서·DPA 요청</td></tr>
+      <tr><td><strong>마이그레이션 소요</strong></td><td>어느 요금 페이지에도 없습니다. 제안 3의 회수 기간을 좌우합니다.</td><td>문서 10건을 실제로 옮겨 시간 측정(반나절)</td></tr>
+      <tr><td><strong>기능의 실제 사용성</strong></td><td>이 보고서는 “요금 페이지에 무엇이라고 적혀 있는가”를 비교합니다. 클릭해 보지 않은 기능의 품질은 판단하지 않았습니다.</td><td>2주 병행 사용(두 도구에 같은 업무를 넣어 보기)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="note">
+    <strong>이 보고서가 하지 않는 것.</strong> 특정 서비스를 추천하지 않습니다. 대신 <em>어떤 조건이면 어느 쪽이 유리한지</em>를 숫자로 남겼습니다. “우리 팀에 맞는 하나”를 고르는 일은 팀의 업무 흐름을 봐야 하고, 그건 별도 진단(2~3일)의 영역입니다.
+  </div>
+</section>
+
+<!-- ============================================================ 9. SOURCES -->
+<section class="sheet" id="sources">
+  <div class="sec-head"><span class="sec-num">09</span><h2>출처</h2><span class="hint">모두 2026-12-14 열람</span></div>
+
+  <div class="tw">
+  <table>
+    <caption>표 9-1. 이 보고서에서 실제로 사용한 수치와 그 출처</caption>
+    <thead><tr><th style="width:16%">서비스</th><th style="width:38%">출처 URL</th><th>이 보고서에서 쓴 값</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Notion</strong></td>
+        <td><a href="https://www.notion.com/ko/pricing" rel="noopener">notion.com/ko/pricing</a></td>
+        <td>Plus US$10, Business US$20(좌석/월), 게스트 10명, Business 크레딧 1,500/500</td>
+      </tr>
+      <tr>
+        <td><strong>Slack</strong></td>
+        <td><a href="https://slack.com/intl/ko-kr/pricing" rel="noopener">slack.com/intl/ko-kr/pricing</a></td>
+        <td>Pro US$7.25(연)/8.75(월), Business+ US$15/18, 무료 90일 이력·앱 10개, 3개월 50% 프로모션</td>
+      </tr>
+      <tr>
+        <td><strong>Asana</strong></td>
+        <td><a href="https://asana.com/ko/pricing" rel="noopener">asana.com/ko/pricing</a></td>
+        <td>Starter US$10.99/13.49, Advanced US$24.99/30.49, Personal 2명, AI 요청 $0.50/0.60</td>
+      </tr>
+      <tr>
+        <td><strong>ClickUp</strong></td>
+        <td><a href="https://clickup.com/pricing" rel="noopener">clickup.com/pricing</a></td>
+        <td>Core US$9(정가 12), Business US$17(정가 25), Free 60MB, 크레딧 1,000/1,500</td>
+      </tr>
+      <tr>
+        <td><strong>플로우</strong></td>
+        <td><a href="https://flow.team/ko/pricing" rel="noopener">flow.team/ko/pricing</a></td>
+        <td>Starter 9,000(연)/12,000(월), Standard 14,000/18,000, Pro 22,000/28,000, 최소 5인, AI 크레딧 500~5,000</td>
+      </tr>
+      <tr>
+        <td><strong>네이버웍스</strong></td>
+        <td><a href="https://naver.worksmobile.com/pricing/" rel="noopener">naver.worksmobile.com/pricing</a></td>
+        <td>Free 30명, Lite 3,000/4,000, Standard 7,000/8,500, Standard Plus 11,000/13,000, 세금 별도, 연 계약 해지 위약금</td>
+      </tr>
+      <tr>
+        <td><strong>환율</strong></td>
+        <td><a href="https://open.er-api.com/v6/latest/USD" rel="noopener">open.er-api.com/v6/latest/USD</a></td>
+        <td>USD/KRW 1,325.55 (2026-12-13 00:02 UTC 고시, 시장 기준)</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>부록. 계산식과 반올림 규칙</h3>
+  <table>
+    <thead><tr><th style="width:34%">항목</th><th>식</th></tr></thead>
+    <tbody>
+      <tr><td>인당 월 원화(달러 표시)</td><td class="nowrap">ROUND(달러 단가 × 1,325.55)</td></tr>
+      <tr><td>인원별 월 총액</td><td class="nowrap">인당 월 원화 × 인원</td></tr>
+      <tr><td>연 결제 절감률</td><td class="nowrap">(월 결제 단가 − 연 결제 단가) ÷ 월 결제 단가 × 100</td></tr>
+      <tr><td>포지셔닝 세로 점수</td><td>6개 기능의 표기 합(●1 · ○0.5 · ?0.5 · —0) ÷ 6</td></tr>
+      <tr><td>이관 회수 기간</td><td class="nowrap">이관 비용 ÷ 연 절감액 × 12 (개월)</td></tr>
+      <tr><td>반올림</td><td>인당 단가를 원 단위에서 ROUND_HALF_UP(사사오입)하고, 총액은 <strong>반올림된 인당 단가 × 인원</strong>으로 계산합니다. 그래서 총액이 인당 × 인원과 항상 일치합니다.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>이 문서의 성격.</strong> 크몽 서비스 ③ <em>경쟁사 가격 비교 시장조사 보고서</em>의 <strong>DELUXE(경쟁사 6곳 + 정규화 비교 + 포지셔닝 + 제안 3개)</strong> 수준을 보여주기 위한 샘플입니다. 실제 의뢰에서는 의뢰인이 지정한 시장·경쟁사로 같은 형식을 다시 만들고, 원본 표를 XLSX로 함께 드립니다. 모든 수치는 공개 요금 페이지의 정가이며, 견적가가 아닙니다.
+  </div>
+
+  <footer class="report">
+    <span class="dateline">기준일 2026-12-14 · 작성 자동화웹도구스튜디오 · 협업·노트 SaaS 6종 공개 요금제 비교 (샘플) · 출처는 각 서비스 공식 요금 페이지</span>
+  </footer>
+</section>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var printBtn = document.getElementById("printBtn");
+  var copyBtn = document.getElementById("copyBtn");
+  var toast = document.getElementById("toast");
+  var summary = document.getElementById("summaryText");
+
+  function say(msg, ok) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.style.color = ok ? "var(--good)" : "var(--bad)";
+    window.setTimeout(function () { toast.textContent = ""; }, 2600);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  if (printBtn) {
+    printBtn.addEventListener("click", function () {
+      try { window.print(); } catch (e) { say("이 브라우저에서는 인쇄를 열 수 없습니다. Ctrl+P를 눌러 주세요.", false); }
+    });
+  }
+
+  if (copyBtn && summary) {
+    copyBtn.addEventListener("click", function () {
+      var text = summary.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          say("요약을 복사했습니다.", true);
+        }, function () {
+          say(fallbackCopy(text) ? "요약을 복사했습니다." : "복사하지 못했습니다. 직접 선택해 주세요.", true);
+        });
+      } else {
+        say(fallbackCopy(text) ? "요약을 복사했습니다." : "복사하지 못했습니다. 직접 선택해 주세요.", true);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

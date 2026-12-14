@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴직금·실업급여·조기재취업수당 계산기 | 2026년 상한액 68,100원 · 하한액 66,048원</title>
+<meta name="description" content="퇴직금(평균임금·미사용 연차수당·퇴직소득세), 2026년 구직급여 1일 상한액 68,100원·하한액 66,048원과 소정급여일수, 조기재취업수당(잔여일수 50%)을 한 화면에서 계산합니다. 복사·인쇄 지원, 브라우저에서만 동작하는 단일 HTML 도구.">
+<meta name="author" content="자동화웹도구스튜디오">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f6f7fa; --panel:#ffffff; --panel-2:#f2f4f8;
+    --ink:#111827; --ink-2:#475569; --ink-3:#6b7280;
+    --line:#e4e8ef; --line-2:#cfd6e2;
+    --brand:#0f766e; --brand-2:#115e59; --brand-soft:#e6f4f1;
+    --good:#0f7a4d; --good-soft:#e6f6ee;
+    --warn:#9a5b00; --warn-soft:#fff4e0;
+    --bad:#b42318; --bad-soft:#fdecea;
+    --seg-a:#0f766e; --seg-b:#2563a8; --seg-c:#b45309;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.07);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1218; --panel:#171c25; --panel-2:#1e242f; --ink:#eef1f6; --ink-2:#aab4c2;
+      --ink-3:#8b95a5; --line:#262d39; --line-2:#38414f; --brand:#5fd3c4; --brand-2:#8ee6da;
+      --brand-soft:#122523; --good:#5fd39b; --good-soft:#11291f; --warn:#e8b25c;
+      --warn-soft:#2a2214; --bad:#f28b80; --bad-soft:#2c1917;
+      --seg-a:#2f8d81; --seg-b:#5b90cf; --seg-c:#c98a3e;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  .wrap{max-width:1160px;margin:0 auto;padding:26px 18px 64px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:clamp(23px,3.2vw,32px);line-height:1.2;letter-spacing:-.02em;margin:6px 0 8px}
+  .lede{margin:0;color:var(--ink-2);max-width:66ch;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:18px;align-items:start;margin-top:20px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .inwrap{min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card-h h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .card-h .sub{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-align:right}
+  .step{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand);color:#031;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .card-b{padding:16px 18px 18px}
+  .hint{font-size:12px;color:var(--ink-3);line-height:1.45;margin:8px 0 0}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:540px){.grid2{grid-template-columns:1fr}}
+  label{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label .unit{font-size:11.5px;font-weight:600;color:var(--ink-3);text-align:right}
+  .iw{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);transition:border-color .15s,box-shadow .15s;min-width:0}
+  .iw:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+  .iw .af{padding:0 11px;color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=number],input[type=date],select{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;padding:10px 11px;border-radius:10px;min-width:0}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus,select:focus{outline:none}
+  input[type=date]{font-size:14.5px}
+  select{cursor:pointer;font-size:14px;text-overflow:ellipsis}
+  .chk{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);cursor:pointer;line-height:1.4}
+  .chk input{appearance:none;-webkit-appearance:none;flex:0 0 16px;width:16px;height:16px;margin:1px 0 0;border:1.5px solid var(--line-2);border-radius:5px;background:var(--panel-2);cursor:pointer;position:relative}
+  .chk input:checked{background:var(--brand);border-color:var(--brand)}
+  .chk input:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .chk:has(input:checked){border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}
+  .chk input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 8%,var(--panel)),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .hero .k{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .hero .v{font-size:clamp(29px,5.2vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .hero .s{font-size:13px;color:var(--ink-2);margin:0}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:2px}
+  .pill.good{background:var(--good-soft);color:var(--good)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.info{background:var(--brand-soft);color:var(--brand-2)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media (max-width:420px){.stats{grid-template-columns:1fr}}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);min-width:0}
+  .stat .k{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 0 3px}
+  .stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .stat .n{font-size:11.5px;color:var(--ink-3);margin:2px 0 0}
+  .mrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .mrow span:first-child{color:var(--ink-2);min-width:0}
+  .mrow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mrow.total{border-top:1px solid var(--line-2);border-bottom:0;margin-top:4px;padding-top:9px;font-size:14.5px}
+  .mrow.total span:first-child{color:var(--ink);font-weight:800}
+  .mrow.total b{font-size:16px}
+  .mrow small{font-size:11px;color:var(--ink-3);display:block;line-height:1.3}
+  .mrow b.pos{color:var(--good)}
+  .lead{font-size:12.5px;color:var(--ink-3);margin:0 0 6px}
+  .cond{list-style:none;margin:10px 0 0;padding:0;font-size:12.5px}
+  .cond li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+  .cond li:last-child{border-bottom:0}
+  .cond .mk{flex:0 0 16px;width:16px;height:16px;border-radius:5px;display:grid;place-items:center;font-size:10.5px;font-weight:900;margin-top:1px}
+  .cond .mk.y{background:var(--good-soft);color:var(--good)}
+  .cond .mk.n{background:var(--bad-soft);color:var(--bad)}
+  .cond .mk.q{background:var(--warn-soft);color:var(--warn)}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:12px;color:var(--ink-3);padding:0 0 8px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;word-break:keep-all}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tr.cur td{background:var(--brand-soft)}
+  tr.cur td:first-child{font-weight:800}
+  td .sub{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:1px}
+  td.hl{font-weight:800}
+  .ok{color:var(--good);font-weight:800}
+  .no{color:var(--bad);font-weight:800}
+  .off{color:var(--ink-3)}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+  @media (max-width:640px){.flow{grid-template-columns:1fr 1fr}}
+  @media (max-width:400px){.flow{grid-template-columns:1fr}}
+  .fstep{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--panel-2);min-width:0}
+  .fstep .n{font-size:10.5px;font-weight:800;color:var(--brand-2);letter-spacing:.06em}
+  .fstep .t{font-size:13px;font-weight:800;margin:2px 0 2px;overflow-wrap:anywhere}
+  .fstep .d{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+  .tips{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .tips li{margin:7px 0}
+  .tips li:first-child{margin-top:0}
+  .tips b{color:var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{font:inherit;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);cursor:pointer;transition:.15s;min-height:44px}
+  button:hover{border-color:var(--brand);color:var(--brand-2)}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){button.primary{color:#04211e}}
+  button.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
+  details summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+  details .body{margin-top:10px;font-size:13px;color:var(--ink-2)}
+  details .body ul{margin:6px 0 0;padding-left:18px}
+  details .body li{margin:4px 0}
+  details .body table{margin-top:8px;font-size:12.5px}
+  details .body th,details .body td{padding:5px 5px}
+  details .body td:nth-child(2){text-align:left}
+  details .body td:first-child{width:36%}
+  .notice{border:1px solid var(--line-2);border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink-2);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px}
+  .notice strong{color:var(--ink)}
+  .err{border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+  .err[hidden]{display:none}
+  .warns{border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);background:var(--warn-soft);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+  .warns[hidden]{display:none}
+  .warns ul{margin:0;padding-left:16px}
+  .warns li{margin:2px 0}
+  .warns li strong{color:var(--warn)}
+  #results.stale{opacity:.55;transition:opacity .15s}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.6}
+  .mono{font-family:var(--mono);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:560px){
+    table{font-size:12.5px}
+    th,td{padding:7px 4px}
+    .card-b{padding:14px 14px 16px}
+    .card-h{padding:13px 14px}
+    details .body table{font-size:10.5px;table-layout:auto;width:100%}
+    details .body th,details .body td{white-space:normal;padding:4px 3px;overflow-wrap:anywhere}
+    details .body td:first-child{width:34%}
+  }
+  /* ---- 모바일: 시나리오 표를 카드형으로 ---- */
+  @media (max-width:560px){
+    table.sim thead{display:none}
+    table.sim tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:1px;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
+    table.sim tbody tr:last-child{border-bottom:0}
+    table.sim tbody td{border:0;padding:0;text-align:left;white-space:normal;min-width:0}
+    table.sim td:nth-child(1){grid-column:1;grid-row:1;font-weight:800;color:var(--ink)}
+    table.sim td:nth-child(5){grid-column:2;grid-row:1;text-align:right;font-weight:800;white-space:nowrap}
+    table.sim td:nth-child(5)::before{content:"합계 ";font-weight:700;color:var(--ink-3);font-size:10.5px}
+    table.sim td:nth-child(2){grid-column:1;grid-row:2;font-size:11.5px;color:var(--ink-3)}
+    table.sim td:nth-child(3){grid-column:2;grid-row:2;text-align:right;font-size:11.5px;color:var(--ink-3)}
+    table.sim td:nth-child(3)::before{content:"조기수당 ";font-weight:700}
+    table.sim td:nth-child(4){grid-column:1 / span 2;grid-row:3;text-align:right;font-size:11.5px;color:var(--ink-3)}
+    table.sim td:nth-child(4)::before{content:"구직급여 ";font-weight:700}
+    table.sim tr.cur{background:var(--brand-soft);border-radius:8px;border-bottom:0}
+    table.sim tr.cur td{background:transparent}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;color:#000;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{padding:0;max-width:none}
+    form,.col-in,.badges,.eyebrow,.tools,.toast,.tips-card,.flow-card,.basis-card{display:none !important}
+    .layout{display:block;margin:0}
+    .card,.hero{box-shadow:none;border-color:#bbb}
+    .hero,.stats{break-inside:avoid}
+    .card{break-inside:avoid}
+    .tablewrap{break-inside:avoid}
+    .card-h{break-after:avoid}
+    tr,td,.mrow,.cond li,.fstep{break-inside:avoid}
+    .card + .card,.hero,.stats{margin-top:6px}
+    details{display:none}
+    .stats{grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-top:6px}
+    .stat{padding:7px 9px}
+    .stat .v{font-size:11pt}
+    .stat .k,.stat .n{font-size:8pt}
+    h1{font-size:15pt;margin:2px 0 3px}
+    .lede{font-size:9pt;max-width:none}
+    .hero{padding:10px 12px}
+    .hero .v{font-size:20pt}
+    .card-h{padding:7px 10px}
+    .card-b{padding:8px 10px 9px}
+    table{font-size:8.5pt}
+    th,td{padding:3px 4px}
+    .mrow{padding:2px 0;font-size:9pt}
+    .mrow.total b{font-size:10pt}
+    .mrow small{font-size:7.5pt}
+    .cond{font-size:8.5pt;margin-top:5px}
+    caption,.hint,.lead{font-size:8pt}
+    .notice{margin-top:8px;font-size:9pt;padding:8px 10px}
+    footer{margin-top:8px;padding-top:6px;font-size:8.5pt}
+    footer .mono{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="eyebrow">퇴직 정산 · 고용보험 설계</div>
+    <h1>퇴직금 · 실업급여 · 조기재취업수당 계산기</h1>
+    <p class="lede">퇴직할 때 회사에서 받는 <strong>퇴직금·미사용 연차수당</strong>과, 고용센터에서 받는 <strong>구직급여·조기재취업수당</strong>을 한 번에 계산합니다. 2026년 기준 <strong>1일 상한 68,100원 · 하한 66,048원</strong>과 소정급여일수 표를 그대로 적용하고, 퇴직소득세까지 추정합니다.</p>
+    <div class="badges">
+      <span class="badge">2026년 상한 68,100원 · 하한 66,048원</span>
+      <span class="badge">소정급여일수 120~270일</span>
+      <span class="badge">퇴직소득세 근속연수공제</span>
+      <span class="badge">잔여일수 50% 조기재취업수당</span>
+      <span class="badge">입력값 전송 없음</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 입력 -->
+    <div class="col-in inwrap">
+    <form id="form" novalidate>
+      <div id="errBox" class="err" hidden role="alert"></div>
+
+      <section class="card">
+        <div class="card-h"><span class="step">1</span><h2>재직 기간</h2><span class="sub">퇴직일 기준 3개월</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="hireDate">입사일</label>
+              <div class="iw"><input type="date" id="hireDate" value="2017-01-01"></div>
+            </div>
+            <div class="field">
+              <label for="leaveDate">퇴직일 <span class="unit">마지막 근무일</span></label>
+              <div class="iw"><input type="date" id="leaveDate" value="2026-12-31"></div>
+            </div>
+          </div>
+          <p class="hint" id="serviceHint">재직일수와 근속연수를 계산합니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">2</span><h2>임금 (평균임금 산정)</h2><span class="sub">세전 · 퇴직 전 기준</span></div>
+        <div class="card-b">
+          <div class="field">
+            <label for="pay3m">최근 3개월 급여 총액 <span class="unit">기본급+고정수당 합계</span></label>
+            <div class="iw"><span class="af">₩</span><input type="number" id="pay3m" value="12000000" min="0" step="100000" inputmode="numeric"><span class="af">원</span></div>
+            <p class="hint" id="winHint">퇴직일 전 3개월의 달력 일수로 나눠 1일 평균임금을 구합니다.</p>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="bonusYear">최근 1년 상여금 <span class="unit">연간 합계</span></label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="bonusYear" value="4000000" min="0" step="100000" inputmode="numeric"><span class="af">원</span></div>
+            </div>
+            <div class="field">
+              <label for="leavePayYear">최근 1년 연차수당 <span class="unit">전년도 발생분</span></label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="leavePayYear" value="0" min="0" step="100000" inputmode="numeric"><span class="af">원</span></div>
+            </div>
+          </div>
+          <p class="hint">상여금과 연차수당은 <b>1년치의 3/12</b>를 평균임금에 넣습니다(고용노동부 해석). 퇴직 때문에 새로 생긴 연차수당은 평균임금에서 빠지고 아래에 따로 계산합니다.</p>
+          <div class="grid2" style="margin-top:13px">
+            <div class="field">
+              <label for="ordinaryDaily">1일 통상임금 <span class="unit">월 통상임금÷209×8</span></label>
+              <div class="iw"><input type="number" id="ordinaryDaily" value="153110" min="0" step="10" inputmode="numeric"><span class="af">원</span></div>
+            </div>
+            <div class="field">
+              <label for="unusedLeave">미사용 연차일수 <span class="unit">퇴직 시 정산</span></label>
+              <div class="iw"><input type="number" id="unusedLeave" value="12" min="0" max="60" step="0.5" inputmode="decimal"><span class="af">일</span></div>
+            </div>
+          </div>
+          <label class="chk" for="useOrdinary" style="margin-top:11px">
+            <input type="checkbox" id="useOrdinary">
+            <span>평균임금이 통상임금보다 낮으면 통상임금으로 계산 (근로기준법 제2조 단서)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">3</span><h2>고용보험 · 이직 조건</h2><span class="sub">구직급여 일액·일수</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="insuredMonths">피보험기간 <span class="unit">고용보험 가입</span></label>
+              <div class="iw"><input type="number" id="insuredMonths" value="120" min="0" max="600" step="1" inputmode="numeric"><span class="af">개월</span></div>
+            </div>
+            <div class="field">
+              <label for="age">이직일 당시 만 나이</label>
+              <div class="iw"><input type="number" id="age" value="47" min="15" max="80" step="1" inputmode="numeric"><span class="af">세</span></div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="dailyHours">1일 소정근로시간 <span class="unit">하한액 기준</span></label>
+              <div class="iw"><input type="number" id="dailyHours" value="8" min="1" max="8" step="1" inputmode="numeric"><span class="af">시간</span></div>
+            </div>
+            <div class="field">
+              <label for="disabled">장애인 <span class="unit">소정급여일수 가산</span></label>
+              <div class="iw"><select id="disabled"><option value="0" selected>해당 없음</option><option value="1">장애인 등록</option></select></div>
+            </div>
+          </div>
+          <p class="hint" id="daysHint">피보험기간과 나이에 따라 소정급여일수가 정해집니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">4</span><h2>재취업 가정</h2><span class="sub">조기재취업수당</span></div>
+        <div class="card-b">
+          <div class="field">
+            <label for="paidDays">재취업 전까지 받은 구직급여 <span class="unit">실업인정 일수</span></label>
+            <div class="iw"><input type="number" id="paidDays" value="60" min="0" max="360" step="1" inputmode="numeric"><span class="af">일</span></div>
+          </div>
+          <div class="field">
+            <label for="excl">지급 제외 사유 <span class="unit">해당되면 수당 없음</span></label>
+            <div class="iw"><select id="excl">
+              <option value="none" selected>없음 (요건 충족 가정)</option>
+              <option value="rehire">최후 사업주(또는 관련 사업주) 재고용</option>
+              <option value="promise">실업 신고 전에 채용을 약속한 사업주</option>
+              <option value="wage">월 574만 원 이상 고임금 일자리</option>
+              <option value="prior">2년 내 조기재취업수당 수령 이력</option>
+              <option value="public">공무원 채용(별정직·임기제 제외)</option>
+              <option value="foreign">외국인근로자(E-9·H-2)</option>
+            </select></div>
+          </div>
+          <p class="hint">받은 구직급여 일수를 바꾸면 재취업 시점별로 수당이 얼마인지 아래 표에서 함께 볼 수 있습니다.</p>
+        </div>
+      </section>
+    </form>
+
+    <section class="card tips-card">
+      <div class="card-h"><span class="step">✓</span><h2>이렇게 쓰면 됩니다</h2></div>
+      <div class="card-b">
+        <ul class="tips">
+          <li><b>퇴직금은 3개월 평균임금의 30일분</b>입니다. 상여금·연차수당을 1년치 그대로 넣으면 퇴직금이 부풀려지니, 3/12로 들어가는 것을 아래 계산 내역에서 확인하세요.</li>
+          <li><b>2026년은 상·하한 폭이 2,052원뿐</b>입니다. 월급이 250만 원이든 400만 원이든 1일 구직급여가 6만6천~6만8천 원에 모입니다.</li>
+          <li><b>조기재취업수당은 남은 일수의 절반</b>만 줍니다. 빨리 취업할수록 수당은 크지만, 받은 구직급여는 줄어듭니다. 아래 표로 두 경우를 비교하세요.</li>
+        </ul>
+      </div>
+    </section>
+    </div>
+
+    <!-- 결과 -->
+    <div id="results" class="inwrap">
+      <div id="warnBox" class="warns" hidden></div>
+
+      <div class="hero" aria-live="polite">
+        <div class="k">퇴직금 (세전)</div>
+        <div class="v" id="heroV">—</div>
+        <p class="s" id="heroS">값을 입력하면 바로 계산됩니다.</p>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="primary" id="btnCopy">결과 요약 복사</button>
+        <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
+        <button type="button" id="btnReset">초기화</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><p class="k">1일 평균임금</p><p class="v" id="outAvg">—</p><p class="n" id="outAvgNote">—</p></div>
+        <div class="stat"><p class="k">퇴직금 실수령</p><p class="v" id="outNet">—</p><p class="n" id="outNetNote">—</p></div>
+        <div class="stat"><p class="k">구직급여 1일</p><p class="v" id="outDaily">—</p><p class="n" id="outDailyNote">—</p></div>
+        <div class="stat"><p class="k">구직급여 총액</p><p class="v" id="outUb">—</p><p class="n" id="outUbNote">—</p></div>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><h2>퇴직금 계산 내역</h2><span class="sub" id="sevSub">—</span></div>
+        <div class="card-b">
+          <p class="lead">1일 평균임금 = (3개월 급여 + 상여금 3/12 + 연차수당 3/12) ÷ 3개월 달력일수</p>
+          <div class="mrow"><span>3개월 급여 총액</span><b id="sevPay">—</b></div>
+          <div class="mrow"><span>상여금 <small id="sevBonusNote">—</small></span><b id="sevBonus">—</b></div>
+          <div class="mrow"><span>연차수당 <small id="sevLeaveNote">—</small></span><b id="sevLeave">—</b></div>
+          <div class="mrow"><span>산정 임금총액 <small id="sevDays3m">—</small></span><b id="sevTotal">—</b></div>
+          <div class="mrow"><span>1일 평균임금 <small id="sevAvgNote">—</small></span><b class="pos" id="sevAvg">—</b></div>
+          <div class="mrow"><span>퇴직금 <small id="sevFormula">—</small></span><b id="sevAmount">—</b></div>
+          <div class="mrow"><span>미사용 연차수당 <small id="sevLeaveF">—</small></span><b id="sevLeaveAmount">—</b></div>
+          <div class="mrow total"><span>퇴직 정산 합계 (세전)</span><b id="sevGross">—</b></div>
+          <p class="hint">미사용 연차수당은 근로소득으로 과세되고 <b>퇴직소득세 대상이 아닙니다</b>. 아래 퇴직소득세는 퇴직금에만 적용했습니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>퇴직소득세 추정</h2><span class="sub" id="taxSub">—</span></div>
+        <div class="card-b">
+          <div class="mrow"><span>퇴직소득금액 <small>퇴직금 전액 (비과세 없음)</small></span><b id="taxIncome">—</b></div>
+          <div class="mrow"><span>근속연수공제 <small id="taxDedNote">—</small></span><b id="taxDed">—</b></div>
+          <div class="mrow"><span>환산급여 <small id="taxConvNote">—</small></span><b id="taxConv">—</b></div>
+          <div class="mrow"><span>환산급여공제 <small id="taxConvDedNote">—</small></span><b id="taxConvDed">—</b></div>
+          <div class="mrow"><span>과세표준 <small id="taxBaseNote">—</small></span><b id="taxBase">—</b></div>
+          <div class="mrow"><span>산출세액 <small id="taxCalcNote">—</small></span><b id="taxCalc">—</b></div>
+          <div class="mrow"><span>지방소득세 <small>소득세의 10%</small></span><b id="taxLocal">—</b></div>
+          <div class="mrow total"><span>퇴직소득세 합계</span><b id="taxTotal">—</b></div>
+          <div class="mrow"><span>퇴직금 실수령액 <small id="taxEffNote">—</small></span><b class="pos" id="taxNet">—</b></div>
+          <p class="hint">IRP·연금저축으로 이전하면 퇴직소득세를 내지 않고 과세가 미뤄집니다(연금 수령 시 연금소득세).</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>실업급여 (구직급여)</h2><span class="sub" id="ubSub">—</span></div>
+        <div class="card-b">
+          <div class="mrow"><span>기초일액 <small>이직 전 3개월 평균임금</small></span><b id="ubBase">—</b></div>
+          <div class="mrow"><span>기초일액의 60%</span><b id="ubRate">—</b></div>
+          <div class="mrow"><span>1일 상한액 <small id="ubCapNote">—</small></span><b id="ubCap">—</b></div>
+          <div class="mrow"><span>1일 하한액 <small id="ubFloorNote">—</small></span><b id="ubFloor">—</b></div>
+          <div class="mrow total"><span>1일 구직급여일액</span><b id="ubDaily">—</b></div>
+          <div class="mrow"><span>소정급여일수 <small id="ubDaysNote">—</small></span><b id="ubDays">—</b></div>
+          <div class="mrow"><span>총 예상 수급액 <small id="ubTotalNote">—</small></span><b class="pos" id="ubTotal">—</b></div>
+          <div class="mrow"><span>월 환산 (30일)</span><b id="ubMonthly">—</b></div>
+          <div class="mrow"><span>법정 수급기간 <small>이직 다음 날부터</small></span><b id="ubPeriod">—</b></div>
+          <p class="hint">실업인정은 4주 단위로 이뤄지므로 실제 입금액은 위 총액과 조금 다를 수 있습니다. 7일 대기기간에는 급여가 나오지 않습니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>조기재취업수당</h2><span class="sub" id="earlySub">—</span></div>
+        <div class="card-b">
+          <p class="mrow total" style="border-top:0;padding-top:0;margin-top:0"><span>예상 조기재취업수당</span><b id="earlyAmount">—</b></p>
+          <p class="hint" id="earlyMsg">—</p>
+          <div class="mrow"><span>재취업 전 받은 구직급여</span><b id="earlyPaid">—</b></div>
+          <div class="mrow"><span>남은 소정급여일수 <small id="earlyHalfNote">—</small></span><b id="earlyRemain">—</b></div>
+          <div class="mrow total"><span>계산식</span><b id="earlyFormula">—</b></div>
+          <ul class="cond" id="earlyCond"></ul>
+          <p class="hint" id="earlyApply">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>재취업 시점별 총액</h2><span class="sub" id="simSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="sim">
+              <caption>구직급여를 받은 일수별로 조기재취업수당과 합계를 비교합니다. 재취업 후 급여는 포함하지 않았습니다.</caption>
+              <thead><tr><th>받은 일수</th><th>남은 일수</th><th>조기수당</th><th>구직급여</th><th>합계</th></tr></thead>
+              <tbody id="tbodySim">
+                <tr><td colspan="5" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">합계 = 구직급여(받은 일수 × 1일액) + 조기재취업수당. 전액을 받으면 합계가 가장 크지만 그만큼 취업이 늦어집니다. 남은 일수를 1/2 미만으로 남기면 수당은 0원입니다.</p>
+        </div>
+      </section>
+
+      <section class="card flow-card">
+        <div class="card-h"><h2>정산 흐름</h2><span class="sub" id="flowSub">—</span></div>
+        <div class="card-b">
+          <div class="flow" id="flow">
+            <div class="fstep"><div class="n">STEP 1</div><div class="t" id="flowT1">—</div><div class="d" id="flowD1">—</div></div>
+            <div class="fstep"><div class="n">STEP 2</div><div class="t" id="flowT2">실업급여 신청</div><div class="d" id="flowD2">—</div></div>
+            <div class="fstep"><div class="n">STEP 3</div><div class="t" id="flowT3">재취업</div><div class="d" id="flowD3">—</div></div>
+            <div class="fstep"><div class="n">STEP 4</div><div class="t" id="flowT4">수당 청구</div><div class="d" id="flowD4">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card basis-card">
+        <div class="card-h"><h2>계산 근거</h2><span class="sub">2026-12-14 확인</span></div>
+        <div class="card-b">
+          <details open>
+            <summary>계산식과 가정 보기</summary>
+            <div class="body">
+              <ul>
+                <li><strong>퇴직금</strong> = 1일 평균임금 × 30일 × 재직일수 ÷ 365. 계속근로 1년 이상, 주 15시간 이상이면 법정 퇴직금 대상입니다(근로기준법 제34조).</li>
+                <li><strong>1일 평균임금</strong> = (퇴직일 전 3개월 급여 + 최근 1년 상여금 × 3/12 + 최근 1년 연차수당 × 3/12) ÷ 그 3개월의 달력일수(89~92일). 퇴직 때문에 새로 발생한 연차수당은 평균임금에서 제외하고 따로 더합니다(고용노동부 해석).</li>
+                <li><strong>재직일수</strong>는 입사일부터 퇴직일까지 양 끝을 포함해 셉니다. <strong>근속연수</strong>는 1개월 미만은 1개월, 1년 미만은 1년으로 올려 셉니다(소득세법 제48조).</li>
+                <li><strong>퇴직소득세</strong>는 근속연수공제 → 환산급여(× 12 ÷ 근속연수) → 환산급여공제 → 기본세율 → ÷ 12 × 근속연수 순서로 계산하고, 지방소득세 10%를 더합니다.</li>
+                <li><strong>구직급여일액</strong> = 기초일액(평균임금)의 60%. 기초일액이 113,500원을 넘으면 113,500원으로 보고(상한 68,100원), 60%가 하한액(최저임금 10,320원 × 80% × 1일 소정근로시간 = 8시간 66,048원)보다 낮으면 하한액을 씁니다.</li>
+                <li><strong>소정급여일수</strong>는 이직일 나이와 피보험기간으로 정해집니다(고용보험법 제50조·별표 1).</li>
+                <li><strong>조기재취업수당</strong> = 1일 구직급여 × 남은 소정급여일수 × 1/2. 실업 신고일부터 14일이 지난 뒤 재취업하고, 재취업일 전날 기준 소정급여일수의 1/2 이상을 남기고, 12개월 이상 계속 고용(65세 이상은 6개월 인정)되어야 합니다.</li>
+                <li>반영하지 않은 것: 퇴직금 중간정산·DC형 적립금, 수습·육아휴직 등 평균임금 제외 기간, 연장·야간·휴일수당의 변동, 반복수급 감액(법안 계류 중), 개별연장급여·훈련연장급여, 실업인정 주 단위 반올림, 새 직장 급여.</li>
+              </ul>
+              <div class="tablewrap">
+              <table>
+                <caption>이 화면에 넣은 기준값 (2026년 1월 1일 이후 이직 기준)</caption>
+                <thead><tr><th>항목</th><th>값</th></tr></thead>
+                <tbody>
+                  <tr><td>구직급여 1일 상한액</td><td>68,100원 (기초일액 상한 113,500원 × 60%)</td></tr>
+                  <tr><td>구직급여 1일 하한액(8시간)</td><td>66,048원 (최저임금 10,320원 × 80% × 8시간)</td></tr>
+                  <tr><td>구직급여 지급률</td><td>기초일액의 60%</td></tr>
+                  <tr><td>근속연수공제</td><td>5년↓ 100만×n / 10년↓ 500만+200만×(n−5) / 20년↓ 1,500만+250만×(n−10) / 20년↑ 4,000만+300만×(n−20)</td></tr>
+                  <tr><td>환산급여공제</td><td>800만↓ 전액 / 7,000만↓ 800만+60% / 1억↓ 4,520만+55% / 3억↓ 6,170만+45% / 3억↑ 1억5,170만+35%</td></tr>
+                  <tr><td>조기재취업수당</td><td>남은 소정급여일수 × 1일 구직급여 × 1/2</td></tr>
+                  <tr><td>고임금 제외 기준</td><td>월 574만 원 이상 (2025.1.1.~2027.12.31.)</td></tr>
+                </tbody>
+              </table>
+              <table>
+                <caption>소정급여일수 (고용보험법 별표 1)</caption>
+                <thead><tr><th>피보험기간</th><th>50세 미만</th><th>50세 이상·장애인</th></tr></thead>
+                <tbody>
+                  <tr><td>1년 미만</td><td>120일</td><td>120일</td></tr>
+                  <tr><td>1년 이상~3년 미만</td><td>150일</td><td>180일</td></tr>
+                  <tr><td>3년 이상~5년 미만</td><td>180일</td><td>210일</td></tr>
+                  <tr><td>5년 이상~10년 미만</td><td>210일</td><td>240일</td></tr>
+                  <tr><td>10년 이상</td><td>240일</td><td>270일</td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>참고용 추정입니다.</strong> 상한액·하한액·소정급여일수는 2026년 1월 1일 이후 이직자 기준(2026-12-14 확인)이고, 퇴직소득세는 근속연수공제·환산급여공제·기본세율만 반영한 단순 계산입니다. 실제 금액은 회사의 임금 산정 방식, 고용센터의 수급자격 심사, 이직 사유, 새 직장의 임금에 따라 달라집니다. 입력값은 브라우저 밖으로 나가지 않습니다.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>퇴직금 · 실업급여 · 조기재취업수당 계산기</strong> · 자동화웹도구스튜디오 · 단일 HTML 파일 · 외부 요청 없음 · 2026-12-14 제작</p>
+    <p class="mono">상한액·하한액·공제액은 화면의 “계산 근거”에 적힌 값을 코드에 그대로 옮겨 계산합니다.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CALC CORE BEGIN (08) ===== */
+/* 순수 계산 함수. DOM 없이 computeSettlement(input)으로 시험 가능. */
+
+var UB = {
+  year: 2026,
+  wageCap: 113500,          /* 급여기초임금일액 상한 (고용보험법 시행령 제68조) */
+  dailyCap: 68100,          /* 1일 구직급여 상한 = 113,500 × 60% */
+  minHourly: 10320,         /* 2026년 최저임금 시급 */
+  floorPerHour: 8256,       /* 최저임금 × 80% (시간당 하한) */
+  benefitRate: 0.6,
+  localTax: 0.10,
+  waitDays: 14,             /* 실업 신고일부터 14일 경과 후 재취업 */
+  earlyShare: 0.5,
+  highWage: 5740000,
+  periodMonths: 12,
+  /* [피보험기간 상한(개월), 50세 미만, 50세 이상·장애인] */
+  table: [[12, 120, 120], [36, 150, 180], [60, 180, 210], [120, 210, 240], [Infinity, 240, 270]],
+  /* 근속연수공제 구간 [상한(년), 기준액, 1년당] */
+  svcDed: [[5, 0, 1000000], [10, 5000000, 2000000], [20, 15000000, 2500000], [Infinity, 40000000, 3000000]],
+  /* 환산급여공제 구간 [상한(원), 기준액, 공제율] */
+  convDed: [[8000000, 0, 1], [70000000, 8000000, 0.6], [100000000, 45200000, 0.55], [300000000, 61700000, 0.45], [Infinity, 151700000, 0.35]],
+  /* 기본세율 [상한(원), 세율, 누진공제] */
+  brackets: [[14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+             [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000],
+             [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]],
+  day: 86400000
+};
+
+function ub_num(v, d) {
+  var n = typeof v === "number" ? v : parseFloat(v);
+  return isFinite(n) ? n : d;
+}
+function ub_round(n) { return Math.round(n); }
+function ub_floor(n) { return Math.floor(n); }
+
+/* "YYYY-MM-DD" -> UTC 밀리초. 형식이 틀리면 null */
+function ub_date(s) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3];
+  var t = Date.UTC(y, mo - 1, d);
+  var c = new Date(t);
+  if (c.getUTCFullYear() !== y || c.getUTCMonth() !== mo - 1 || c.getUTCDate() !== d) return null;
+  return t;
+}
+function ub_ymd(t) {
+  var d = new Date(t);
+  return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2);
+}
+function ub_addMonths(t, n) {
+  var d = new Date(t);
+  var base = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1));
+  var last = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0)).getUTCDate();
+  return Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), Math.min(d.getUTCDate(), last));
+}
+/* 재직일수(양 끝 포함) */
+function ub_serviceDays(hire, leave) {
+  return Math.round((leave - hire) / UB.day) + 1;
+}
+/* 근속월수: 1개월 미만은 1개월로 올림 */
+function ub_serviceMonths(hire, leave) {
+  var h = new Date(hire), l = new Date(leave);
+  var m = (l.getUTCFullYear() - h.getUTCFullYear()) * 12 + (l.getUTCMonth() - h.getUTCMonth());
+  if (l.getUTCDate() < h.getUTCDate()) m -= 1;
+  if (m < 0) m = 0;
+  if (leave > ub_addMonths(hire, m)) m += 1;
+  return m;
+}
+/* 상여금·연차수당은 3/12 */
+function ub_share3(v) { return ub_num(v, 0) * 3 / 12; }
+
+function ub_svcDeduction(years) {
+  var t = UB.svcDed;
+  for (var i = 0; i < t.length; i++) {
+    if (years <= t[i][0]) {
+      var base = t[i][1], per = t[i][2];
+      var from = i === 0 ? 0 : t[i - 1][0];
+      return base + (years - from) * per;
+    }
+  }
+  return 0;
+}
+function ub_convDeduction(conv) {
+  if (conv <= 0) return 0;
+  var t = UB.convDed;
+  for (var i = 0; i < t.length; i++) {
+    if (conv <= t[i][0]) {
+      var from = i === 0 ? 0 : t[i - 1][0];
+      return t[i][1] + (conv - from) * t[i][2];
+    }
+  }
+  return 0;
+}
+function ub_incomeTax(base) {
+  if (base <= 0) return 0;
+  for (var i = 0; i < UB.brackets.length; i++) {
+    if (base <= UB.brackets[i][0]) return base * UB.brackets[i][1] - UB.brackets[i][2];
+  }
+  return 0;
+}
+function ub_daysTable(months, senior) {
+  for (var i = 0; i < UB.table.length; i++) {
+    if (months < UB.table[i][0]) return UB.table[i][senior ? 2 : 1];
+  }
+  return UB.table[UB.table.length - 1][1];
+}
+
+/* i = { hireDate, leaveDate, pay3m, bonusYear, leavePayYear, ordinaryDaily, unusedLeave,
+         useOrdinary, insuredMonths, age, dailyHours, disabled, paidDays, excl } */
+function computeSettlement(input) {
+  var i = input || {};
+  var hire = ub_date(i.hireDate), leave = ub_date(i.leaveDate);
+  var pay3m = ub_num(i.pay3m, 0);
+  var bonusYear = ub_num(i.bonusYear, 0);
+  var leavePayYear = ub_num(i.leavePayYear, 0);
+  var ordinary = ub_num(i.ordinaryDaily, 0);
+  var unused = ub_num(i.unusedLeave, 0);
+  var useOrd = !!i.useOrdinary;
+  var insured = ub_num(i.insuredMonths, 0);
+  var age = ub_num(i.age, 0);
+  var hours = ub_num(i.dailyHours, 8);
+  var senior = age >= 50 || String(i.disabled) === "1";
+  var paid = ub_num(i.paidDays, 0);
+  var excl = i.excl || "none";
+
+  var errors = [], warnings = [];
+  if (hire === null) errors.push("입사일을 YYYY-MM-DD 형식으로 넣어 주세요.");
+  if (leave === null) errors.push("퇴직일을 YYYY-MM-DD 형식으로 넣어 주세요.");
+  if (hire !== null && leave !== null && leave <= hire) errors.push("퇴직일은 입사일보다 뒤여야 합니다.");
+  if (pay3m <= 0) errors.push("최근 3개월 급여 총액은 0원보다 커야 합니다.");
+  if (pay3m > 1000000000) errors.push("3개월 급여가 너무 큽니다. 10억 원 이하로 넣어 주세요.");
+  if (bonusYear < 0 || bonusYear > 500000000) errors.push("최근 1년 상여금은 0~5억 원 사이여야 합니다.");
+  if (leavePayYear < 0 || leavePayYear > 100000000) errors.push("최근 1년 연차수당은 0~1억 원 사이여야 합니다.");
+  if (ordinary < 0 || ordinary > 1000000) errors.push("1일 통상임금은 0~100만 원 사이여야 합니다.");
+  if (unused < 0 || unused > 60) errors.push("미사용 연차일수는 0~60일 사이여야 합니다.");
+  if (insured < 0 || insured > 600) errors.push("피보험기간은 0~600개월 사이여야 합니다.");
+  if (age < 15 || age > 80) errors.push("나이는 15~80세 사이여야 합니다.");
+  if (hours < 1 || hours > 8) errors.push("1일 소정근로시간은 1~8시간 사이여야 합니다.");
+  if (paid < 0 || paid > 360) errors.push("받은 구직급여 일수는 0~360일 사이여야 합니다.");
+  if (errors.length) return { ok: false, errors: errors, warnings: warnings };
+
+  var serviceDays = ub_serviceDays(hire, leave);
+  if (serviceDays < 365) errors.push("계속근로기간이 1년 미만이면 법정 퇴직금 지급 대상이 아닙니다. 퇴직일을 확인해 주세요.");
+  if (serviceDays > 60 * 365) errors.push("재직일수가 60년을 넘습니다. 입사일·퇴직일을 확인해 주세요.");
+  if (errors.length) return { ok: false, errors: errors, warnings: warnings };
+
+  var svcMonths = ub_serviceMonths(hire, leave);
+  var svcYears = Math.max(1, Math.ceil(svcMonths / 12));
+
+  /* ---- 평균임금 ---- */
+  var winEnd = leave - UB.day;
+  var winStart = ub_addMonths(winEnd, -3);
+  var winDays = Math.round((winEnd - winStart) / UB.day) + 1;
+  var bonus3 = ub_share3(bonusYear);
+  var leavePay3 = ub_share3(leavePayYear);
+  var wageTotal = pay3m + bonus3 + leavePay3;
+  var dailyAvg = wageTotal / winDays;
+  var byOrdinary = useOrd && ordinary > dailyAvg;
+  var baseDaily = byOrdinary ? ordinary : dailyAvg;
+
+  /* ---- 퇴직금 ---- */
+  var sevRaw = baseDaily * 30 * serviceDays / 365;
+  var sevAmount = ub_round(sevRaw);
+  var leaveAmount = ub_round(ordinary * unused);
+  var gross = sevAmount + leaveAmount;
+
+  /* ---- 퇴직소득세 ---- */
+  var ded = Math.min(sevAmount, ub_svcDeduction(svcYears));
+  var conv = (sevAmount - ded) * 12 / svcYears;
+  if (conv < 0) conv = 0;
+  var convDed = Math.min(conv, ub_convDeduction(conv));
+  var taxBase = Math.max(0, conv - convDed);
+  var convTax = ub_incomeTax(taxBase);
+  var tax = ub_round(convTax / 12 * svcYears);
+  var localTax = ub_round(tax * UB.localTax);
+  var taxTotal = tax + localTax;
+  var net = sevAmount - taxTotal;
+
+  /* ---- 구직급여 ---- */
+  var tableDays = ub_daysTable(insured, senior);
+  var baseCapped = Math.min(dailyAvg, UB.wageCap);
+  var rate60Raw = dailyAvg * UB.benefitRate;
+  var rate60 = baseCapped * UB.benefitRate;
+  var floorDaily = UB.floorPerHour * hours;
+  var daily = ub_floor(rate60);
+  var capApplied = rate60Raw > UB.dailyCap;
+  if (daily > UB.dailyCap) daily = UB.dailyCap;
+  var floorApplied = false;
+  if (daily < floorDaily) { daily = ub_floor(floorDaily); floorApplied = true; }
+  var ubTotal = daily * tableDays;
+
+  /* ---- 조기재취업수당 ---- */
+  var remaining = Math.max(0, tableDays - paid);
+  var half = tableDays / 2;
+  var exclNames = {
+    none: "", rehire: "최후 사업주(또는 관련 사업주) 재고용",
+    promise: "실업 신고 전 채용 약속", wage: "월 574만 원 이상 고임금 일자리",
+    prior: "2년 내 조기재취업수당 수령 이력", public: "공무원 채용", foreign: "외국인근로자(E-9·H-2)"
+  };
+  var reasons = [];
+  var failExcl = excl !== "none";
+  var failWait = paid < UB.waitDays;
+  var failHalf = remaining < half;
+  if (failExcl) reasons.push(exclNames[excl] || "지급 제외 사유 해당");
+  if (failWait) reasons.push("실업 신고일부터 14일이 지나기 전 재취업");
+  if (failHalf) reasons.push("남은 소정급여일수가 1/2 미만(" + remaining + "일 / " + half + "일)");
+  var eligible = reasons.length === 0;
+  var earlyAmount = eligible ? ub_floor(daily * remaining * UB.earlyShare) : 0;
+  var isSenior = age >= 65;
+
+  /* ---- 재취업 시점별 ---- */
+  var cands = [UB.waitDays, 30, 60, 90, half, half + 30, tableDays, paid];
+  var scen = [];
+  var seen = {};
+  for (var c = 0; c < cands.length; c++) {
+    var p = Math.round(cands[c]);
+    if (p < 0) p = 0;
+    if (p > tableDays) p = tableDays;
+    if (seen[p]) continue;
+    seen[p] = 1;
+    var rem = tableDays - p;
+    var okRow = rem >= half && p >= UB.waitDays && excl === "none";
+    var eAmt = okRow ? ub_floor(daily * rem * UB.earlyShare) : 0;
+    var bAmt = daily * p;
+    scen.push({
+      paidDays: p, remaining: rem, eligible: okRow, early: eAmt, benefit: bAmt,
+      total: eAmt + bAmt, isCurrent: p === Math.round(paid)
+    });
+  }
+  scen.sort(function (a, b) { return a.paidDays - b.paidDays; });
+
+  /* ---- 경고 ---- */
+  if (ordinary > dailyAvg && !useOrd) warnings.push("1일 통상임금(" + ub_round(ordinary).toLocaleString("ko-KR") + "원)이 1일 평균임금(" + ub_round(dailyAvg).toLocaleString("ko-KR") + "원)보다 큽니다. 근로기준법 제2조 단서에 따라 통상임금을 평균임금으로 볼 수 있습니다. 통상임금 적용 옵션을 켜면 그 기준으로 다시 계산합니다.");
+  if (byOrdinary) warnings.push("통상임금(" + ub_round(ordinary).toLocaleString("ko-KR") + "원)을 1일 평균임금으로 적용했습니다. 회사가 평균임금으로 정산하면 금액이 달라질 수 있습니다.");
+  if (insured < 6) warnings.push("구직급여는 이직 전 18개월 중 피보험 단위기간이 180일 이상이어야 받을 수 있습니다. 피보험기간이 6개월 미만이면 수급이 어려울 수 있습니다.");
+  if (capApplied) warnings.push("기초일액(" + ub_round(dailyAvg).toLocaleString("ko-KR") + "원)의 60%가 2026년 상한액 68,100원을 넘어 상한액으로 계산했습니다.");
+  if (floorApplied) warnings.push("기초일액의 60%가 하한액(" + ub_floor(floorDaily).toLocaleString("ko-KR") + "원)보다 낮아 하한액으로 계산했습니다.");
+  if (capApplied && floorApplied) warnings.push("상한과 하한이 동시에 적용되는 구간입니다. 실제 결정액은 고용센터 심사로 확정됩니다.");
+  if (hours < 8) warnings.push("1일 소정근로시간이 8시간 미만이면 하한액이 " + UB.floorPerHour.toLocaleString("ko-KR") + "원 × " + hours + "시간으로 줄어듭니다(하한 " + ub_floor(floorDaily).toLocaleString("ko-KR") + "원).");
+  if (age >= 65) warnings.push("이직일 당시 65세 이상이면 6개월 이상 계속 고용될 것이 인정될 때 12개월을 기다리지 않고 조기재취업수당을 신청할 수 있습니다.");
+  if (paid < UB.waitDays && excl === "none") warnings.push("실업 신고일부터 14일이 지나기 전에 재취업하면 조기재취업수당을 받을 수 없습니다. 받은 일수를 14일 이상으로 두고 비교해 보세요.");
+  if (excl !== "none") warnings.push("지급 제외 사유를 고르셨습니다. 이 경우 다른 요건을 모두 갖춰도 조기재취업수당은 나오지 않습니다.");
+  if (unused === 0) warnings.push("미사용 연차일수가 0일이면 연차수당이 0원입니다. 퇴직 시 남은 연차가 있으면 함께 넣어 보세요.");
+  if (tableDays === 120) warnings.push("피보험기간이 1년 미만이라 소정급여일수 120일이 적용됩니다. 수급 요건(180일)은 별도로 확인하세요.");
+
+  return {
+    ok: true, errors: [], warnings: warnings,
+    service: { days: serviceDays, months: svcMonths, years: svcYears },
+    window: { start: ub_ymd(winStart), end: ub_ymd(winEnd), days: winDays },
+    wage: {
+      pay3m: pay3m, bonusYear: bonusYear, leavePayYear: leavePayYear,
+      bonus3: ub_round(bonus3), leavePay3: ub_round(leavePay3),
+      total: ub_round(wageTotal), dailyAvg: dailyAvg, dailyAvgRound: ub_round(dailyAvg)
+    },
+    sev: {
+      baseDaily: ub_round(baseDaily), byOrdinary: byOrdinary, ordinary: ub_round(ordinary),
+      amount: sevAmount, leaveAmount: leaveAmount, gross: gross
+    },
+    tax: {
+      years: svcYears, deduction: ub_round(ded), converted: ub_round(conv),
+      convDeduction: ub_round(convDed), taxBase: ub_round(taxBase),
+      convTax: ub_round(convTax), tax: tax, local: localTax, total: taxTotal,
+      net: net, effRate: sevAmount > 0 ? taxTotal / sevAmount : 0
+    },
+    ub: {
+      tableDays: tableDays, senior: senior, baseRaw: ub_round(dailyAvg), baseCapped: UB.wageCap,
+      rate60: ub_round(rate60Raw), rate60Capped: ub_round(rate60), floorDaily: ub_floor(floorDaily), daily: daily,
+      capApplied: capApplied, floorApplied: floorApplied,
+      total: ubTotal, monthly: daily * 30, periodMonths: UB.periodMonths
+    },
+    early: {
+      paidDays: Math.round(paid), remaining: remaining, half: half, needDays: half,
+      eligible: eligible, reasons: reasons, amount: earlyAmount,
+      failExcl: failExcl, failWait: failWait, failHalf: failHalf,
+      applyMonths: isSenior ? 6 : 12
+    },
+    scenarios: scen,
+    totals: {
+      severanceGross: gross, sevNet: net, ubFull: ubTotal,
+      earlyTotal: earlyAmount + daily * Math.round(paid),
+      govFull: ubTotal + earlyAmount
+    }
+  };
+}
+/* ===== CALC CORE END (08) ===== */
+
+/* ---------- 화면 ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form");
+  var errBox = $("errBox");
+  var warnBox = $("warnBox");
+  var wonFmt = new Intl.NumberFormat("ko-KR");
+  var last = null;
+
+  function fmtW(n) {
+    var v = Math.round(n || 0);
+    return (v < 0 ? "−" : "") + wonFmt.format(Math.abs(v)) + "원";
+  }
+  function fmtN(n) { return wonFmt.format(Math.round(n || 0)); }
+  function fmtPct(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    var s = Math.abs(v * 100).toFixed(d === undefined ? 1 : d);
+    return (v < 0 ? "−" : "") + s + "%";
+  }
+  function fmtDate(ymd) {
+    var p = String(ymd).split("-");
+    return p[0] + "." + p[1] + "." + p[2];
+  }
+  function minus(v) { return "− " + fmtN(v) + "원"; }
+
+  function readInput() {
+    return {
+      hireDate: $("hireDate").value,
+      leaveDate: $("leaveDate").value,
+      pay3m: $("pay3m").value,
+      bonusYear: $("bonusYear").value,
+      leavePayYear: $("leavePayYear").value,
+      ordinaryDaily: $("ordinaryDaily").value,
+      unusedLeave: $("unusedLeave").value,
+      useOrdinary: $("useOrdinary").checked,
+      insuredMonths: $("insuredMonths").value,
+      age: $("age").value,
+      dailyHours: $("dailyHours").value,
+      disabled: $("disabled").value,
+      paidDays: $("paidDays").value,
+      excl: $("excl").value
+    };
+  }
+
+  function syncHints() {
+    var hire = ub_date($("hireDate").value), leave = ub_date($("leaveDate").value);
+    if (hire !== null && leave !== null && leave > hire) {
+      var d = ub_serviceDays(hire, leave), m = ub_serviceMonths(hire, leave);
+      $("serviceHint").textContent = "재직 " + fmtN(d) + "일 · 근속 " + Math.floor(m / 12) +
+        "년 " + (m % 12) + "개월 (퇴직소득세 근속연수 " + Math.max(1, Math.ceil(m / 12)) + "년)";
+      var end = leave - UB.day, start = ub_addMonths(end, -3);
+      var wd = Math.round((end - start) / UB.day) + 1;
+      $("winHint").textContent = "3개월 급여 " + fmtW(ub_num($("pay3m").value, 0)) + " · 산정 기간 " +
+        fmtDate(ub_ymd(start)) + " ~ " + fmtDate(ub_ymd(end)) + " · " + wd + "일";
+    } else {
+      $("serviceHint").textContent = "재직일수와 근속연수를 계산합니다.";
+      $("winHint").textContent = "퇴직일 전 3개월의 달력 일수로 나눠 1일 평균임금을 구합니다.";
+    }
+    var ins = ub_num($("insuredMonths").value, 0);
+    var senior = ub_num($("age").value, 0) >= 50 || $("disabled").value === "1";
+    var td = ub_daysTable(ins, senior);
+    $("daysHint").textContent = "피보험 " + (ins >= 12 ? Math.floor(ins / 12) + "년 " + (ins % 12) + "개월" : ins + "개월") +
+      " · " + (senior ? "50세 이상 또는 장애인" : "50세 미만") + " → 소정급여일수 " + td + "일";
+  }
+
+  function render(r) {
+    if (!r.ok) {
+      errBox.hidden = false;
+      errBox.textContent = r.errors.join(" ");
+      $("results").classList.add("stale");
+      $("heroV").textContent = "—";
+      $("heroS").textContent = "입력값을 확인해 주세요. 아래 숫자는 마지막으로 계산된 값입니다.";
+      return;
+    }
+    errBox.hidden = true;
+    errBox.textContent = "";
+    $("results").classList.remove("stale");
+
+    if (r.warnings.length) {
+      warnBox.hidden = false;
+      warnBox.innerHTML = "<ul>" + r.warnings.map(function (w) { return "<li><strong>확인</strong> " + w + "</li>"; }).join("") + "</ul>";
+    } else {
+      warnBox.hidden = true;
+      warnBox.innerHTML = "";
+    }
+
+    /* 히어로 */
+    $("heroV").textContent = fmtW(r.sev.amount);
+    $("heroS").innerHTML = "퇴직금 실수령 " + fmtW(r.tax.net) + " · 미사용 연차수당 " + fmtW(r.sev.leaveAmount) +
+      " 별도 · 정산 합계 " + fmtW(r.sev.gross);
+
+    /* 스탯 */
+    $("outAvg").textContent = fmtW(r.wage.dailyAvgRound);
+    $("outAvgNote").textContent = "3개월 " + fmtN(r.wage.total) + " ÷ " + r.window.days + "일";
+    $("outNet").textContent = fmtW(r.tax.net);
+    $("outNetNote").textContent = "퇴직소득세 " + fmtW(r.tax.total) + " 차감";
+    $("outDaily").textContent = fmtW(r.ub.daily);
+    $("outDailyNote").textContent = r.ub.capApplied ? "상한액 적용" : (r.ub.floorApplied ? "하한액 적용" : "60% 적용");
+    $("outUb").textContent = fmtW(r.ub.total);
+    $("outUbNote").textContent = r.ub.tableDays + "일 × " + fmtN(r.ub.daily) + "원";
+
+    /* 퇴직금 */
+    $("sevSub").textContent = "재직 " + fmtN(r.service.days) + "일";
+    $("sevPay").textContent = fmtW(r.wage.pay3m);
+    $("sevBonusNote").textContent = "1년 " + fmtN(r.wage.bonusYear) + "원 × 3/12";
+    $("sevBonus").textContent = "+ " + fmtN(r.wage.bonus3) + "원";
+    $("sevLeaveNote").textContent = "1년 " + fmtN(r.wage.leavePayYear) + "원 × 3/12";
+    $("sevLeave").textContent = "+ " + fmtN(r.wage.leavePay3) + "원";
+    $("sevDays3m").textContent = r.window.start + " ~ " + r.window.end + " · " + r.window.days + "일";
+    $("sevTotal").textContent = fmtW(r.wage.total);
+    $("sevAvgNote").textContent = r.sev.byOrdinary
+      ? "통상임금 " + fmtN(r.sev.ordinary) + "원 적용 (평균임금 " + fmtN(r.ub.baseRaw) + "원)"
+      : "산정 임금총액 ÷ " + r.window.days + "일";
+    $("sevAvg").textContent = fmtW(r.sev.baseDaily);
+    $("sevFormula").textContent = fmtN(r.sev.baseDaily) + " × 30일 × " + fmtN(r.service.days) + " ÷ 365";
+    $("sevAmount").textContent = fmtW(r.sev.amount);
+    $("sevLeaveF").textContent = fmtN(r.sev.ordinary) + "원 × " + fmtN(parseFloat($("unusedLeave").value) || 0) + "일";
+    $("sevLeaveAmount").textContent = "+ " + fmtN(r.sev.leaveAmount) + "원";
+    $("sevGross").textContent = fmtW(r.sev.gross);
+
+    /* 퇴직소득세 */
+    $("taxSub").textContent = "근속 " + r.tax.years + "년";
+    $("taxIncome").textContent = fmtW(r.sev.amount);
+    $("taxDedNote").textContent = r.tax.years + "년 · " + fmtN(ub_svcDeduction(r.tax.years)) + "원";
+    $("taxDed").textContent = minus(r.tax.deduction);
+    $("taxConvNote").textContent = "(" + fmtN(r.sev.amount) + " − " + fmtN(r.tax.deduction) + ") × 12 ÷ " + r.tax.years;
+    $("taxConv").textContent = fmtW(r.tax.converted);
+    $("taxConvDedNote").textContent = fmtN(ub_convDeduction(r.tax.converted)) + "원";
+    $("taxConvDed").textContent = minus(r.tax.convDeduction);
+    $("taxBaseNote").textContent = "환산급여 − 환산급여공제";
+    $("taxBase").textContent = fmtW(r.tax.taxBase);
+    $("taxCalcNote").textContent = fmtN(r.tax.convTax) + " ÷ 12 × " + r.tax.years + "년";
+    $("taxCalc").textContent = fmtW(r.tax.tax);
+    $("taxLocal").textContent = "+ " + fmtN(r.tax.local) + "원";
+    $("taxTotal").textContent = fmtW(r.tax.total);
+    $("taxEffNote").textContent = "퇴직금의 " + fmtPct(r.tax.effRate, 2);
+    $("taxNet").textContent = fmtW(r.tax.net);
+
+    /* 실업급여 */
+    $("ubSub").textContent = r.ub.tableDays + "일";
+    $("ubBase").textContent = fmtW(r.ub.baseRaw);
+    $("ubRate").textContent = fmtW(r.ub.rate60);
+    $("ubCapNote").innerHTML = '<span class="pill ' + (r.ub.capApplied ? "warn" : "info") + '">' +
+      (r.ub.capApplied ? "적용" : "미적용") + "</span>113,500원 × 60%";
+    $("ubCap").textContent = fmtW(UB.dailyCap);
+    $("ubFloorNote").innerHTML = '<span class="pill ' + (r.ub.floorApplied ? "warn" : "info") + '">' +
+      (r.ub.floorApplied ? "적용" : "미적용") + "</span>10,320원 × 80% × " + (parseFloat($("dailyHours").value) || 8) + "시간";
+    $("ubFloor").textContent = fmtW(r.ub.floorDaily);
+    $("ubDaily").textContent = fmtW(r.ub.daily);
+    $("ubDaysNote").textContent = (r.ub.senior ? "50세 이상·장애인" : "50세 미만") + " · 피보험 " +
+      fmtN(parseFloat($("insuredMonths").value) || 0) + "개월";
+    $("ubDays").textContent = r.ub.tableDays + "일";
+    $("ubTotalNote").textContent = fmtN(r.ub.tableDays) + " × " + fmtN(r.ub.daily) + "원";
+    $("ubTotal").textContent = fmtW(r.ub.total);
+    $("ubMonthly").textContent = fmtW(r.ub.monthly);
+    $("ubPeriod").textContent = r.ub.periodMonths + "개월";
+
+    /* 조기재취업수당 */
+    $("earlySub").textContent = r.early.eligible ? "요건 충족" : "요건 미충족";
+    $("earlyAmount").textContent = fmtW(r.early.amount);
+    $("earlyMsg").innerHTML = r.early.eligible
+      ? '<span class="pill good">지급 가능</span>남은 ' + r.early.remaining + '일의 절반에 해당하는 금액입니다. 재취업 후 12개월을 채우면 청구할 수 있습니다.'
+      : '<span class="pill bad">지급 불가</span>' + r.early.reasons.join(" · ");
+    $("earlyPaid").textContent = r.early.paidDays + "일";
+    $("earlyHalfNote").textContent = "소정급여일수 " + r.ub.tableDays + "일의 1/2 = " + r.early.half + "일 이상";
+    $("earlyRemain").textContent = r.early.remaining + "일 " + (r.early.remaining >= r.early.half ? "✓" : "✗");
+    $("earlyFormula").textContent = fmtN(r.ub.daily) + " × " + r.early.remaining + " × 50%";
+    $("earlyApply").textContent = r.early.eligible
+      ? "재취업일부터 " + r.early.applyMonths + "개월이 지난 다음 날부터 3년 안에 고용24 또는 고용센터에서 청구합니다. 청구서·재직증명서(자영업은 사업자등록증 등)가 필요합니다."
+      : "요건을 채우면 다시 계산해 보세요. 남은 일수가 1/2 이상이어야 수당이 나옵니다.";
+
+    var cond = [
+      { ok: !r.early.failWait, q: false, t: "실업 신고일부터 14일이 지난 뒤 재취업 (받은 일수 " + r.early.paidDays + "일)" },
+      { ok: !r.early.failHalf, q: false, t: "재취업일 전날 기준 남은 소정급여일수 1/2 이상 (" + r.early.remaining + "일 / " + r.early.half + "일)" },
+      { ok: true, q: true, t: "재취업 후 12개월 이상 계속 고용 (65세 이상은 6개월 인정) — 가정" },
+      { ok: !r.early.failExcl, q: false, t: "지급 제외 사유 없음 (최후 사업주 재고용·2년 내 수령 이력 등)" }
+    ];
+    $("earlyCond").innerHTML = cond.map(function (c) {
+      return '<li><span class="mk ' + (c.q ? "q" : (c.ok ? "y" : "n")) + '">' + (c.q ? "?" : (c.ok ? "✓" : "✗")) + "</span><span>" + c.t + "</span></li>";
+    }).join("");
+
+    /* 시나리오 */
+    $("tbodySim").innerHTML = r.scenarios.map(function (x) {
+      var cls = x.isCurrent ? ' class="cur"' : "";
+      var flag = x.remaining >= r.early.half ? ' <span class="ok">✓</span>' : ' <span class="no">✗</span>';
+      return "<tr" + cls + ' data-p="' + x.paidDays + '"><td>' + x.paidDays + "일" +
+        (x.isCurrent ? ' <span class="pill info">현재</span>' : "") + "</td><td>" + x.remaining + "일" + flag +
+        "</td><td" + (x.early ? "" : ' class="off"') + ">" + fmtW(x.early) + "</td><td>" + fmtW(x.benefit) +
+        "</td><td class=\"" + (x.isCurrent ? "hl" : "") + "\">" + fmtW(x.total) + "</td></tr>";
+    }).join("");
+    $("simSub").textContent = "받은 " + r.early.paidDays + "일 기준";
+
+    /* 흐름 */
+    var leaveYmd = $("leaveDate").value || "";
+    $("flowSub").textContent = "퇴직일 " + fmtDate(leaveYmd);
+    $("flowT1").textContent = "퇴직 " + fmtDate(leaveYmd);
+    $("flowD1").textContent = "퇴직금 " + fmtW(r.tax.net) + " + 연차수당 " + fmtW(r.sev.leaveAmount) + " (14일 내 지급)";
+    $("flowD2").textContent = "소정급여일수 " + r.ub.tableDays + "일 · 1일 " + fmtW(r.ub.daily);
+    $("flowD3").textContent = "구직급여 " + r.early.paidDays + "일 수령 후 (가정)";
+    $("flowD4").textContent = r.early.eligible
+      ? r.early.applyMonths + "개월 근무 후 " + fmtW(r.early.amount)
+      : "요건 미충족 · 수당 0원";
+  }
+
+  function update() {
+    syncHints();
+    try {
+      last = computeSettlement(readInput());
+      render(last);
+    } catch (e) {
+      errBox.hidden = false;
+      errBox.textContent = "계산 중 오류: " + e.message;
+    }
+  }
+
+  function summaryText() {
+    var r = last;
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("[퇴직 정산 · 실업급여 예상]");
+    L.push("재직 " + fmtN(r.service.days) + "일 (근속 " + r.service.years + "년) · 퇴직일 " + ($("leaveDate").value || ""));
+    L.push("");
+    L.push("■ 퇴직금");
+    L.push("1일 평균임금 " + fmtW(r.wage.dailyAvgRound) + " (3개월 임금 " + fmtN(r.wage.total) + " ÷ " + r.window.days + "일)");
+    L.push("퇴직금 " + fmtW(r.sev.amount) + " = " + fmtN(r.sev.baseDaily) + " × 30 × " + fmtN(r.service.days) + " ÷ 365");
+    L.push("미사용 연차수당 " + fmtW(r.sev.leaveAmount) + " · 정산 합계 " + fmtW(r.sev.gross));
+    L.push("퇴직소득세 " + fmtW(r.tax.total) + " (소득세 " + fmtN(r.tax.tax) + " + 지방소득세 " + fmtN(r.tax.local) + ")");
+    L.push("퇴직금 실수령 " + fmtW(r.tax.net));
+    L.push("");
+    L.push("■ 실업급여 (2026년 기준)");
+    L.push("1일 구직급여 " + fmtW(r.ub.daily) + (r.ub.capApplied ? " (상한액)" : "") + (r.ub.floorApplied ? " (하한액)" : ""));
+    L.push("소정급여일수 " + r.ub.tableDays + "일 · 총 " + fmtW(r.ub.total) + " · 월 환산 " + fmtW(r.ub.monthly));
+    L.push("");
+    L.push("■ 조기재취업수당");
+    L.push("받은 구직급여 " + r.early.paidDays + "일 · 남은 " + r.early.remaining + "일");
+    L.push(r.early.eligible
+      ? "예상 수당 " + fmtW(r.early.amount) + " = " + fmtN(r.ub.daily) + " × " + r.early.remaining + " × 50%"
+      : "지급 불가 — " + r.early.reasons.join(", "));
+    L.push("");
+    L.push("※ 참고용 추정입니다. 2026년 1월 1일 이후 이직 기준 상·하한액과 근속연수공제를 반영했으며, 실제 금액은 고용센터 심사와 회사 정산 방식에 따라 달라집니다.");
+    return L.join("\n");
+  }
+
+  function showToast(msg) {
+    var toast = $("toast");
+    toast.textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { toast.classList.remove("on"); }, 2200);
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    if (!text) { showToast("입력값을 확인하세요"); return; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showToast(ok ? "결과 요약을 복사했습니다" : "복사가 막혔습니다. 인쇄로 저장하세요");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("결과 요약을 복사했습니다");
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
+
+  $("btnCopy").addEventListener("click", copySummary);
+  $("btnPrint").addEventListener("click", function () { window.print(); });
+  $("btnReset").addEventListener("click", function () {
+    form.reset();
+    $("hireDate").value = "2017-01-01";
+    $("leaveDate").value = "2026-12-31";
+    $("pay3m").value = 12000000;
+    $("bonusYear").value = 4000000;
+    $("leavePayYear").value = 0;
+    $("ordinaryDaily").value = 153110;
+    $("unusedLeave").value = 12;
+    $("useOrdinary").checked = false;
+    $("insuredMonths").value = 120;
+    $("age").value = 47;
+    $("dailyHours").value = 8;
+    $("disabled").value = "0";
+    $("paidDays").value = 60;
+    $("excl").value = "none";
+    update();
+  });
+
+  window.Settlement = {
+    compute: computeSettlement,
+    summary: summaryText,
+    helpers: {
+      serviceDays: ub_serviceDays, serviceMonths: ub_serviceMonths,
+      svcDeduction: ub_svcDeduction, convDeduction: ub_convDeduction,
+      incomeTax: ub_incomeTax, daysTable: ub_daysTable
+    },
+    constants: {
+      wageCap: UB.wageCap, dailyCap: UB.dailyCap, minHourly: UB.minHourly,
+      floorPerHour: UB.floorPerHour, table: UB.table, waitDays: UB.waitDays,
+      earlyShare: UB.earlyShare, localTax: UB.localTax
+    }
+  };
+  update();
+})();
+</script>
+</body>
+</html>

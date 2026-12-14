@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 퇴직연금(DC·DB·IRP) 수령 시뮬레이터 · 일시금 vs 연금 세후 실수령·퇴직소득세 감면 비교</title>
+<meta name="description" content="2026년 1월 1일 시행 소득세법(제129조 제1항 제5호의3) 기준으로 퇴직금을 일시금으로 받을 때와 IRP 연금으로 나눠 받을 때의 퇴직소득세·연금소득세·실수령액을 계산합니다. 근속연수·퇴직금·연금 개시 나이·수령 기간(5·10·15·20년·종신)·세액공제 받은 추가납입금·미공제 원금·예상 수익률을 넣으면 퇴직소득세 30·40·50% 감면, 연금수령한도 초과분의 연금외수령 과세, 사적연금 1,500만 원 기준, 종신 3.3%까지 한 화면에서 비교합니다. 복사·인쇄 지원 단일 HTML.">
+<meta name="author" content="자동화웹도구스튜디오">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f6f7fa; --panel:#ffffff; --panel-2:#f2f4f8;
+    --ink:#111827; --ink-2:#475569; --ink-3:#6b7280;
+    --line:#e4e8ef; --line-2:#cfd6e2;
+    --brand:#1d4ed8; --brand-2:#1e3a8a; --brand-soft:#e8eefc;
+    --good:#0f7a4d; --good-soft:#e6f6ee;
+    --warn:#9a5b00; --warn-soft:#fff4e0;
+    --bad:#b42318; --bad-soft:#fdecea;
+    --seg-a:#1d4ed8; --seg-b:#0f766e; --seg-c:#b45309; --seg-d:#7c5cd6; --seg-e:#334155;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.07);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1218; --panel:#171c25; --panel-2:#1e242f; --ink:#eef1f6; --ink-2:#aab4c2;
+      --ink-3:#8b95a5; --line:#262d39; --line-2:#38414f; --brand:#8fb0ff; --brand-2:#bcd0ff;
+      --brand-soft:#141c2f; --good:#5fd39b; --good-soft:#11291f; --warn:#e8b25c;
+      --warn-soft:#2a2214; --bad:#f28b80; --bad-soft:#2c1917;
+      --seg-a:#5b86e5; --seg-b:#2f8d81; --seg-c:#c98a3e; --seg-d:#9b86e8; --seg-e:#97a5b8;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 64px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:clamp(23px,3.2vw,32px);line-height:1.2;letter-spacing:-.02em;margin:6px 0 8px}
+  .lede{margin:0;color:var(--ink-2);max-width:74ch;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:18px;align-items:start;margin-top:20px}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+  .inwrap{min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card-h h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .card-h .sub{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-align:right}
+  .step{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .card-b{padding:16px 18px 18px}
+  .hint{font-size:12px;color:var(--ink-3);line-height:1.45;margin:8px 0 0;word-break:keep-all}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:560px){.grid2{grid-template-columns:1fr}}
+  label{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label .unit{font-size:11.5px;font-weight:600;color:var(--ink-3);text-align:right}
+  .iw{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);transition:border-color .15s,box-shadow .15s;min-width:0}
+  .iw:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+  .iw .af{padding:0 11px;color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=number],select{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;padding:10px 11px;border-radius:10px;min-width:0}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus,select:focus{outline:none}
+  input:disabled{color:var(--ink-3);-webkit-text-fill-color:var(--ink-3);opacity:1}
+  .iw:has(input:disabled){background:var(--panel)}
+  select{cursor:pointer;font-size:14px;text-overflow:ellipsis}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seg.seg2x3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .seg button{padding:11px 8px;font-size:13px;font-weight:800;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--ink-2);cursor:pointer;min-height:46px;line-height:1.25}
+  .seg button small{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);margin-top:2px;letter-spacing:0}
+  .seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .seg button.on small{color:color-mix(in srgb,#fff 78%,transparent)}
+  @media (prefers-color-scheme: dark){.seg button.on{color:#08152e}.seg button.on small{color:#26406e}}
+  .seg button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 8%,var(--panel)),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .hero.good{background:linear-gradient(180deg,color-mix(in srgb,var(--good) 13%,var(--panel)),var(--panel))}
+  .hero.bad{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 11%,var(--panel)),var(--panel))}
+  .hero .k{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+  .hero .v{font-size:clamp(26px,4.4vw,37px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:4px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .hero.bad .v{color:var(--bad)}
+  .hero .s{font-size:12.8px;color:var(--ink-2);margin:0;word-break:keep-all}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:620px){.hero-grid{grid-template-columns:1fr;gap:12px}}
+  .hero-side{border-left:1px solid var(--line-2);padding-left:16px;min-width:0}
+  @media (max-width:620px){.hero-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px}}
+  .hero-side .v{font-size:clamp(21px,3.4vw,27px);color:var(--brand)}
+  @media (prefers-color-scheme: dark){.hero-side .v{color:var(--brand-2)}}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:2px}
+  .pill.good{background:var(--good-soft);color:var(--good)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.info{background:var(--brand-soft);color:var(--brand-2)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media (max-width:420px){.stats{grid-template-columns:1fr}}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);min-width:0}
+  .stat .k{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 0 3px}
+  .stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .stat .n{font-size:11.5px;color:var(--ink-3);margin:2px 0 0;word-break:keep-all}
+  .mrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .mrow span:first-child{color:var(--ink-2);min-width:0}
+  .mrow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mrow.total{border-top:1px solid var(--line-2);border-bottom:0;margin-top:4px;padding-top:9px;font-size:14.5px}
+  .mrow.total span:first-child{color:var(--ink);font-weight:800}
+  .mrow.total b{font-size:16px}
+  .mrow small{font-size:11px;color:var(--ink-3);display:block;line-height:1.3}
+  .mrow b.pos{color:var(--good)}
+  .mrow b.neg{color:var(--warn)}
+  .lead{font-size:12.5px;color:var(--ink-3);margin:0 0 6px}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:12px;color:var(--ink-3);padding:0 0 8px;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;word-break:keep-all}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tr.now td{border-top:1px solid var(--line-2);font-weight:800;color:var(--ink)}
+  tr.now td:first-child{color:var(--ink)}
+  td.hl,th.hl{background:var(--brand-soft)}
+  td.num{white-space:nowrap}
+  td .sub{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:1px}
+  .ok{color:var(--good);font-weight:800}
+  .no{color:var(--bad);font-weight:800}
+  .off{color:var(--ink-3)}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .chart{display:flex;flex-direction:column;gap:7px;margin:12px 0 4px}
+  .crow{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}
+  .crow .cl{font-weight:800;color:var(--ink-2);white-space:nowrap}
+  .cbar{height:14px;border-radius:6px;background:var(--panel-2);overflow:hidden;min-width:0}
+  .cbar i{display:block;height:100%;border-radius:6px;background:color-mix(in srgb,var(--brand) 55%,var(--panel));transition:width .2s}
+  .crow.now .cl{color:var(--ink)}
+  .crow.now .cbar i{background:var(--good)}
+  .cv{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink);white-space:nowrap;font-size:11.5px}
+  @media (max-width:420px){.chart .crow{grid-template-columns:52px minmax(0,1fr) auto}.chart .cv{font-size:11px}}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
+  .legend span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+  .legend i{width:8px;height:8px;border-radius:3px;display:inline-block;flex:0 0 8px}
+  .legend b{color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+  .flow.flow2{grid-template-columns:1fr 1fr}
+  @media (max-width:700px){.flow,.flow.flow2{grid-template-columns:1fr 1fr}}
+  .fstep{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:var(--panel-2);min-width:0}
+  .fstep .n{font-size:10.5px;font-weight:800;color:var(--brand-2);letter-spacing:.06em}
+  .fstep .t{font-size:13px;font-weight:800;margin:2px 0 2px;overflow-wrap:anywhere}
+  .fstep .d{font-size:11.5px;color:var(--ink-3);line-height:1.35}
+  .tips{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .tips li{margin:7px 0}
+  .tips li:first-child{margin-top:0}
+  .tips b{color:var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{font:inherit;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);cursor:pointer;transition:.15s;min-height:44px}
+  button:hover{border-color:var(--brand);color:var(--brand-2)}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){button.primary{color:#08152e}}
+  button.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
+  details summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+  details .body{margin-top:10px;font-size:13px;color:var(--ink-2)}
+  details .body ul{margin:6px 0 0;padding-left:18px}
+  details .body li{margin:4px 0}
+  details .body table{margin-top:8px;font-size:12.5px}
+  details .body th,details .body td{padding:5px 5px}
+  details .body td:nth-child(2){text-align:left}
+  details .body td:first-child{width:44%}
+  .notice{border:1px solid var(--line-2);border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink-2);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px;word-break:keep-all}
+  .notice strong{color:var(--ink)}
+  .err{border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+  .err[hidden]{display:none}
+  .warns{border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);background:var(--warn-soft);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+  .warns[hidden]{display:none}
+  .warns ul{margin:0;padding-left:16px}
+  .warns li{margin:2px 0}
+  .warns li strong{color:var(--warn)}
+  #results.stale{opacity:.55;transition:opacity .15s}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.6}
+  .mono{font-family:var(--mono);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:600px){
+    table{font-size:12.5px}
+    th,td{padding:7px 4px}
+    .card-h{flex-wrap:wrap}
+    .card-h .sub{display:none}
+    .cmp caption,.sim caption,.yr caption{display:none}
+    .cmp thead,.sim thead,.yr thead{display:none}
+    .cmp,.cmp tbody,.cmp tr,.cmp td,.sim,.sim tbody,.sim tr,.sim td,.yr,.yr tbody,.yr tr,.yr td{display:block;width:auto}
+    .cmp tr,.sim tr,.yr tr{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+    .cmp tr:last-child,.sim tr:last-child,.yr tr:last-child{border-bottom:0}
+    .cmp td:first-child,.sim td:first-child,.yr td:first-child{grid-column:1 / -1;font-weight:800;color:var(--ink);border-bottom:1px dashed var(--line);padding-bottom:4px;margin-bottom:2px;font-size:12px}
+    .cmp td:first-child .sub,.sim td:first-child .sub,.yr td:first-child .sub{display:block;font-weight:600;color:var(--ink-3)}
+    .cmp td,.sim td,.yr td{border:0;padding:0;text-align:left;font-size:12.5px;white-space:normal}
+    .cmp td::before,.sim td::before,.yr td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.02em}
+    .cmp td.hl,.sim td.hl,.yr td.hl{background:transparent}
+    .cmp tr.hlrow,.sim tr.now,.yr tr.now{background:var(--brand-soft);border-radius:8px}
+    .yr tr{counter-increment:yr}
+    .card-b{padding:14px 14px 16px}
+    .card-h{padding:13px 14px}
+    details .body table{font-size:10.5px;table-layout:auto;width:100%}
+    details .body table th,details .body table td{display:table-cell;white-space:normal;padding:4px 3px;overflow-wrap:anywhere}
+    details .body table td::before{content:none}
+    details .body table td:first-child{width:38%}
+    .legend{font-size:11px}
+  }
+  @media print{
+    @page{size:A4;margin:10mm}
+    body{background:#fff;color:#000;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{padding:0;max-width:none}
+    form,.col-in,.badges,.eyebrow,.tools,.toast,.tips-card,.basis-card{display:none !important}
+    .layout{display:block;margin:0}
+    .card,.hero{box-shadow:none;border-color:#bbb}
+    .hero,.stats,.hero-grid{break-inside:avoid}
+    .card{break-inside:auto}
+    .tablewrap{break-inside:auto;overflow-x:visible}
+    thead{display:table-header-group}
+    .card-h{break-after:avoid}
+    tr,td,.mrow,.bar,.chart,.crow,.keep{break-inside:avoid}
+    .card + .card,.hero,.stats{margin-top:4px}
+    .stats{grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-top:4px}
+    .stat{padding:4px 7px}
+    .stat .v{font-size:10pt}
+    .stat .k,.stat .n{font-size:7.5pt}
+    h1{font-size:13pt;margin:0 0 1px}
+    .lede{font-size:8pt;max-width:none}
+    .warns{margin-bottom:3px;padding:3px 7px;font-size:7.2pt;line-height:1.3}
+    .warns ul{padding-left:14px}
+    .warns li{margin:0}
+    .hero{padding:5px 9px}
+    .hero .v{font-size:15pt}
+    .hero-side .v{font-size:11pt}
+    .hero .s,.hero-side .s{font-size:7.6pt}
+    .hero .k{font-size:7.5pt}
+    .card-h{padding:3px 8px}
+    .card-h h2{font-size:9.5pt}
+    .card-b{padding:2px 7px 3px}
+    table{font-size:7.6pt}
+    th,td{padding:1px 2px}
+    .yr th,.yr td{padding:0.8px 2px}
+    .rates2{column-count:2;column-gap:16px}
+    .rates2 .mrow{break-inside:avoid}
+    caption,.hint,.lead{font-size:7.5pt}
+    caption{display:none}
+    .mrow{padding:0;font-size:8pt;line-height:1.3}
+    .mrow.total b{font-size:9.5pt}
+    .mrow small,td .sub{font-size:7pt}
+    .chart{display:none}
+    .crow{font-size:7pt;grid-template-columns:40px 1fr auto;gap:4px}
+    .cbar{height:6px}
+    .legend{display:none}
+    .notice{margin-top:4px;font-size:7.4pt;padding:4px 7px;line-height:1.4}
+    footer{margin-top:3px;padding-top:3px;font-size:7.4pt}
+    .card + .card{margin-top:2px}
+    footer .mono{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="eyebrow">퇴직연금 · IRP · 2026년 세법</div>
+    <h1>2026 퇴직연금(DC·DB·IRP) 수령 시뮬레이터 — 일시금 vs 연금 세후 실수령</h1>
+    <p class="lede">퇴직금을 <strong>한 번에 받을 때</strong>와 <strong>IRP에서 연금으로 나눠 받을 때</strong>, 세금이 얼마나 달라지고 손에 얼마가 남는지 계산합니다. 2026년 1월 1일 시행 소득세법에 따라 연금 수령 <strong>1~10년차 30%·11~20년차 40%·21년차부터 50% 감면</strong>이 적용되고, <strong>연금수령한도</strong>를 넘긴 금액은 감면 없이 <strong>연금외수령</strong>으로 과세됩니다. 사적연금 <strong>1,500만 원</strong> 기준과 <strong>종신 3.3%</strong>까지 같은 화면에서 확인하세요.</p>
+    <div class="badges">
+      <span class="badge">2026-01-01 시행 세법</span>
+      <span class="badge">퇴직소득세 30 · 40 · 50% 감면</span>
+      <span class="badge">연금수령한도 반영</span>
+      <span class="badge">사적연금 1,500만 원</span>
+      <span class="badge">종신 3.3%</span>
+      <span class="badge">입력값 전송 없음</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 입력 -->
+    <div class="col-in inwrap">
+    <form id="form" novalidate>
+      <div id="errBox" class="err" hidden role="alert"></div>
+
+      <section class="card">
+        <div class="card-h"><span class="step">1</span><h2>어떤 퇴직연금인가</h2><span class="sub">DC · DB · IRP</span></div>
+        <div class="card-b">
+          <div class="seg seg3" role="group" aria-label="퇴직연금 유형">
+            <button type="button" id="kindDc" class="on" aria-pressed="true">DC형<small>확정기여</small></button>
+            <button type="button" id="kindDb" aria-pressed="false">DB형<small>확정급여</small></button>
+            <button type="button" id="kindIrp" aria-pressed="false">IRP<small>개인형</small></button>
+          </div>
+          <p class="hint" id="hintKind">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">2</span><h2>퇴직금과 근속연수</h2><span class="sub">퇴직소득세의 기준</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="years">근속연수 <span class="unit">년 · 1년 미만은 1년</span></label>
+              <div class="iw"><input type="number" id="years" value="20" min="1" max="45" step="1" inputmode="numeric"><span class="af">년</span></div>
+            </div>
+            <div class="field">
+              <label for="pay">퇴직금 총액 <span class="unit">만 원 · 세전</span></label>
+              <div class="iw"><input type="number" id="pay" value="20000" min="100" max="300000" step="100" inputmode="numeric"><span class="af">만원</span></div>
+            </div>
+          </div>
+          <p class="hint" id="hintPay">—</p>
+          <div class="grid2" style="margin-top:13px">
+            <div class="field">
+              <label for="addCredit">세액공제 받은 추가납입금 <span class="unit">만 원 · IRP</span></label>
+              <div class="iw"><input type="number" id="addCredit" value="1000" min="0" max="100000" step="100" inputmode="numeric"><span class="af">만원</span></div>
+            </div>
+            <div class="field">
+              <label for="addPlain">세액공제 받지 않은 원금 <span class="unit">만 원 · 비과세</span></label>
+              <div class="iw"><input type="number" id="addPlain" value="500" min="0" max="100000" step="100" inputmode="numeric"><span class="af">만원</span></div>
+            </div>
+          </div>
+          <p class="hint" id="hintAdd">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">3</span><h2>언제부터, 어떻게 받을까</h2><span class="sub">수령 설계</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="quitAge">퇴직 나이 <span class="unit">만 나이</span></label>
+              <div class="iw"><input type="number" id="quitAge" value="55" min="40" max="80" step="1" inputmode="numeric"><span class="af">세</span></div>
+            </div>
+            <div class="field">
+              <label for="startAge">연금 개시 나이 <span class="unit">만 55세 이상</span></label>
+              <div class="iw"><input type="number" id="startAge" value="60" min="55" max="90" step="1" inputmode="numeric"><span class="af">세</span></div>
+            </div>
+          </div>
+          <p class="hint" id="hintAge">—</p>
+          <div class="field" style="margin-top:13px">
+            <label for="period10">수령 방식 <span class="unit" id="periodUnit">선택</span></label>
+            <div class="seg seg2x3" id="periodGroup" role="group" aria-label="수령 방식">
+              <button type="button" data-period="lump" aria-pressed="false">일시금<small>한 번에</small></button>
+              <button type="button" data-period="p5" aria-pressed="false">5년<small>매년 1/5</small></button>
+              <button type="button" data-period="p10" class="on" aria-pressed="true">10년<small>30% 감면만</small></button>
+              <button type="button" data-period="p15" aria-pressed="false">15년<small>11년차 40%</small></button>
+              <button type="button" data-period="p20" aria-pressed="false">20년<small>40%까지</small></button>
+              <button type="button" data-period="life" aria-pressed="false">종신<small>100세까지</small></button>
+            </div>
+            <p class="hint" id="hintPeriod">—</p>
+          </div>
+          <div class="field">
+            <label for="ret">예상 수익률 <span class="unit">연 % · 퇴직~개시·수령 중</span></label>
+            <div class="iw"><input type="number" id="ret" value="4.0" min="0" max="15" step="0.1" inputmode="decimal"><span class="af">%</span></div>
+          </div>
+          <p class="hint" id="hintRet">—</p>
+        </div>
+      </section>
+    </form>
+
+    <section class="card tips-card">
+      <div class="card-h"><span class="step">✓</span><h2>이렇게 쓰면 됩니다</h2></div>
+      <div class="card-b">
+        <ul class="tips">
+          <li><b>퇴직소득세는 근속연수로 두 번 깎입니다.</b> ① 근속연수공제 ② 환산급여공제. 퇴직금을 근속연수로 나눠 12를 곱한 <b>환산급여</b>에 세율을 매기고, 다시 12로 나눠 근속연수를 곱합니다. 오래 일할수록, 금액이 작을수록 세금이 급격히 줄어듭니다.</li>
+          <li><b>연금으로 받으면 실제 받은 연차만큼만 냅니다.</b> 2026년 1월 1일 지급분부터 1~10년차는 퇴직소득세의 70%, 11~20년차는 60%, 21년차부터는 50%만 냅니다(감면 30·40·50%). 같은 퇴직금이라도 20년 넘게 받으면 일시금의 절반입니다.</li>
+          <li><b>‘IRP에 오래 두면 감면’은 오해입니다.</b> 감면 연차는 <b>실제로 연금을 받은 해</b>부터 쌓입니다. 55세에 계좌를 열어 10년 묵혀도 65세 첫 수령이 1년차입니다. 늦게 시작할수록 감면 구간을 다 쓰지 못하고 끝납니다.</li>
+          <li><b>연금수령한도를 넘기면 그 부분은 연금외수령입니다.</b> 한도는 <b>평가액 ÷ (11 − 연금수령연차) × 120%</b>이고 11년차부터는 없습니다. 5년 수령처럼 빨리 나눠 받으면 1년차 한도(평가액의 12%)를 넘겨 퇴직소득세 100%가 붙습니다.</li>
+          <li><b>추가로 넣은 돈은 재원이 다릅니다.</b> 세액공제 받은 납입금과 운용수익은 연금소득세(70세 미만 5.5%·70~79세 4.4%·80세 이상 3.3%), 그해 합계가 1,500만 원을 넘으면 <b>그해 전액</b>이 16.5% 또는 종합과세입니다. 세액공제 받지 않은 원금은 비과세입니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card tips-card">
+      <div class="card-h"><span class="step">→</span><h2>판단 순서</h2><span class="sub">위에서부터</span></div>
+      <div class="card-b">
+        <div class="flow flow2">
+          <div class="fstep"><div class="n">STEP 1</div><div class="t">세금</div><div class="d">근속연수와 퇴직금으로 일시금 퇴직소득세를 먼저 확인합니다. 이 금액이 연금 감면의 기준입니다.</div></div>
+          <div class="fstep"><div class="n">STEP 2</div><div class="t">시작 나이</div><div class="d">55세부터 시작할 수 있고, 늦게 시작하면 감면 구간(20년)을 채우지 못합니다. 종신이면 100세까지로 계산합니다.</div></div>
+          <div class="fstep"><div class="n">STEP 3</div><div class="t">기간</div><div class="d">5년은 거의 전액이 한도 초과, 10년은 한도 근처, 15~20년·종신은 한도 안에서 감면을 끝까지 씁니다.</div></div>
+          <div class="fstep"><div class="n">STEP 4</div><div class="t">재원</div><div class="d">세액공제 받은 추가납입금이 많으면 1,500만 원 기준과 16.5%가 문제됩니다. 수익률로 개시 시점 금액이 달라집니다.</div></div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- 결과 -->
+    <div id="results" class="inwrap">
+      <div id="warnBox" class="warns" hidden></div>
+
+      <div class="hero" id="heroBox" aria-live="polite">
+        <div class="hero-grid">
+          <div class="inwrap">
+            <div class="k" id="heroK">총 실수령액 (세후)</div>
+            <div class="v" id="heroV">—</div>
+            <p class="s" id="heroS">값을 입력하면 바로 계산됩니다.</p>
+          </div>
+          <div class="hero-side inwrap">
+            <div class="k">일시금 대비 감면</div>
+            <div class="v" id="heroSave">—</div>
+            <p class="s" id="heroSaveS">—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="primary" id="btnCopy">결과 요약 복사</button>
+        <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
+        <button type="button" id="btnReset">초기화</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><p class="k">일시금 퇴직소득세</p><p class="v" id="outLumpTax">—</p><p class="n" id="outLumpTaxNote">—</p></div>
+        <div class="stat"><p class="k">선택 방식 세금</p><p class="v" id="outTax">—</p><p class="n" id="outTaxNote">—</p></div>
+        <div class="stat"><p class="k">퇴직소득세 감면</p><p class="v" id="outSave">—</p><p class="n" id="outSaveNote">—</p></div>
+        <div class="stat"><p class="k">한도 초과 (연금외수령)</p><p class="v" id="outOver">—</p><p class="n" id="outOverNote">—</p></div>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><h2>퇴직소득세 계산 — 일시금으로 받으면</h2><span class="sub" id="sevSub">—</span></div>
+        <div class="card-b">
+          <div class="mrow"><span>퇴직금 총액 <small id="sevPayNote">—</small></span><b id="sevPay">—</b></div>
+          <div class="mrow"><span>근속연수공제 <small id="sevDedNote">—</small></span><b id="sevDed">−</b></div>
+          <div class="mrow"><span>환산급여 <small id="sevConvNote">—</small></span><b id="sevConv">—</b></div>
+          <div class="mrow"><span>환산급여공제 <small id="sevConvDedNote">—</small></span><b id="sevConvDed">−</b></div>
+          <div class="mrow"><span>과세표준 <small id="sevBaseNote">—</small></span><b id="sevBase">—</b></div>
+          <div class="mrow"><span>환산 산출세액 <small id="sevCalcNote">—</small></span><b id="sevCalc">—</b></div>
+          <div class="mrow"><span>퇴직소득세 <small id="sevTaxNote">—</small></span><b id="sevTax">—</b></div>
+          <div class="mrow"><span>지방소득세 10% <small>퇴직소득세의 10%</small></span><b id="sevLocal">—</b></div>
+          <div class="mrow total"><span>일시금 세금 합계 <small id="sevTotalNote">—</small></span><b id="sevTotal">—</b></div>
+          <div class="mrow"><span>일시금 실수령액 <small id="sevNetNote">—</small></span><b id="sevNet">—</b></div>
+          <p class="hint" id="sevMsg">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>재원별 세금 — 같은 돈이라도 종류가 다릅니다</h2><span class="sub" id="layerSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="sim" aria-label="재원별 지급액과 적용 세율">
+              <caption>선택한 수령 방식에서 재원별로 나눈 지급액·세율·세금</caption>
+              <thead><tr><th>재원</th><th>지급액</th><th>적용 세율</th><th>세금</th></tr></thead>
+              <tbody id="tbodyLayer">
+                <tr><td colspan="4" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" id="layerMsg">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>연차별 수령 내역</h2><span class="sub" id="yearSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="yr" aria-label="연차별 지급액·한도·세금·실수령액">
+              <caption>연차별 지급액, 연금수령한도, 연금외수령, 세금, 실수령액</caption>
+              <thead><tr><th>연차</th><th>지급액</th><th>한도</th><th>연금외</th><th>세금</th><th>실수령</th></tr></thead>
+              <tbody id="tbodyYear">
+                <tr><td colspan="6" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" id="yearMsg">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>수령 방식별 비교 — 세후 실수령액</h2><span class="sub" id="cmpSub">—</span></div>
+        <div class="card-b">
+          <div class="chart" id="chart" role="img" aria-label="수령 방식별 세후 실수령액 비교 막대"></div>
+          <div class="tablewrap">
+            <table class="cmp" aria-label="수령 방식별 총수령액·세금·실수령액 비교">
+              <caption>같은 퇴직금에서 수령 방식만 바꾼 비교</caption>
+              <thead><tr><th>수령 방식</th><th>총수령</th><th>세금</th><th>실수령</th><th>월평균</th><th>감면율</th></tr></thead>
+              <tbody id="tbodyCmp">
+                <tr><td colspan="6" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint" id="cmpMsg">—</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>어떤 세율이 붙는가 — 2026년 1월 1일 시행</h2><span class="sub">재원 · 수령연차 · 나이</span></div>
+        <div class="card-b">
+          <p class="lead">같은 퇴직금이라도 ① 어떤 재원인지 ② 몇 년째 받는지 ③ 몇 살에 받는지에 따라 세율이 달라집니다.</p>
+          <div class="rates2">
+          <div class="mrow"><span>퇴직금 재원 · 실제 수령 1~10년차 <small>연금외수령 세율의 70%</small></span><b class="pos">30% 감면</b></div>
+          <div class="mrow"><span>퇴직금 재원 · 실제 수령 11~20년차 <small>연금외수령 세율의 60%</small></span><b class="pos">40% 감면</b></div>
+          <div class="mrow"><span>퇴직금 재원 · 실제 수령 21년차부터 <small>2026년 신설 구간</small></span><b class="pos">50% 감면</b></div>
+          <div class="mrow"><span>세액공제분·운용수익 · 70세 미만 <small>지방소득세 포함</small></span><b>5.5%</b></div>
+          <div class="mrow"><span>세액공제분·운용수익 · 70~79세 <small>지방소득세 포함</small></span><b>4.4%</b></div>
+          <div class="mrow"><span>세액공제분·운용수익 · 80세 이상 <small>지방소득세 포함</small></span><b>3.3%</b></div>
+          <div class="mrow"><span>종신계약 연금 <small>2026-01-01 지급분부터 4.4% → 3.3%</small></span><b class="pos">3.3%</b></div>
+          <div class="mrow"><span>세액공제 받지 않은 원금 <small>납입 원금</small></span><b class="pos">비과세</b></div>
+          <div class="mrow"><span>사적연금 연 1,500만 원 초과 <small>그해 전액 · 종합과세 또는 분리과세 선택</small></span><b class="neg">16.5%</b></div>
+          <div class="mrow"><span>연금수령한도 초과분 <small>퇴직금 재원은 퇴직소득세 100%, 세액공제분은 16.5%</small></span><b class="neg">감면 없음</b></div>
+          <div class="mrow"><span>건강보험료 <small>2026년 현재 사적연금은 지역가입자 소득월액·피부양자 소득 산정에서 제외</small></span><b class="pos">부과 없음 (0원)</b></div>
+          </div>
+          <p class="hint" id="rateMsg">—</p>
+        </div>
+      </section>
+
+      <section class="card basis-card">
+        <div class="card-h"><h2>계산 근거</h2><span class="sub">2026-12-15 확인</span></div>
+        <div class="card-b">
+          <details open>
+            <summary>기준값과 계산식 보기</summary>
+            <div class="body">
+              <ul>
+                <li><strong>퇴직소득세</strong>: 근속연수공제 → 환산급여((퇴직금 − 근속연수공제) ÷ 근속연수 × 12) → 환산급여공제 → 과세표준 × 기본세율 → ÷ 12 × 근속연수. 지방소득세 10%를 더합니다(소득세법 제48조·제55조).</li>
+                <li><strong>연금 감면</strong>: 소득세법 제129조 제1항 제5호의3(법률 제21221호, 2026-01-01 시행). 실제 수령연차 10년 이하 70%, 10년 초과~20년 이하 60%, 20년 초과 50%. 2025년까지는 두 단계(70%·60%)였고 20년 초과 구간이 새로 생겼습니다.</li>
+                <li><strong>연금수령한도</strong>: 계좌평가액 ÷ (11 − 연금수령연차) × 120%. 11년차부터는 적용하지 않습니다. 한도를 넘겨 인출한 금액은 연금외수령으로 보아 퇴직금 재원은 퇴직소득세 100%, 세액공제분은 기타소득세 16.5%가 붙습니다(소득세법 시행령 제40조의2).</li>
+                <li><strong>재원 구분</strong>: ① 퇴직금(이연퇴직소득) ② 세액공제 받은 납입금과 운용수익 → 연금소득세 ③ 세액공제 받지 않은 원금 → 비과세. 이 계산기는 지급액을 개시 시점 재원 비중대로 나눠 각각의 세율을 적용합니다.</li>
+                <li><strong>연금소득세</strong>: 70세 미만 5.5%, 70~79세 4.4%, 80세 이상 3.3%(지방소득세 포함). 종신계약은 2026-01-01 지급분부터 3.3%입니다. 같은 해 사적연금소득(세액공제분·운용수익) 합계가 1,500만 원을 넘으면 그해 전액이 종합과세 또는 16.5% 분리과세 대상입니다(퇴직금 재원은 이 기준에서 제외).</li>
+                <li><strong>운용수익</strong>: 입력한 수익률을 퇴직~개시 기간과 수령 기간에 같은 비율로 적용하고, 매년 같은 금액을 받는 연금 방식(원리금균등)으로 계산했습니다. 잔액이 부족한 마지막 해는 남은 금액을 모두 받습니다.</li>
+                <li><strong>비교 기준</strong>: 일시금은 퇴직 시점에 받는 금액, 연금은 개시 이후 받는 금액입니다. 개시 나이가 퇴직 나이보다 늦으면 연금 쪽에 운용수익이 붙으므로, 순수한 세금 차이는 ‘세금’ 열로 비교하세요.</li>
+                <li><strong>건강보험료</strong>: 2026년 현재 사적연금(연금저축·IRP 연금)은 지역가입자 소득월액과 피부양자 소득 산정에서 빠져 있습니다. 다만 공단이 부과 추진을 보고했고 확정된 바 없어, 이 계산기는 보험료를 0원으로 두고 세금만 계산합니다.</li>
+              </ul>
+              <div class="tablewrap">
+              <table>
+                <caption>이 화면에 넣은 기준값 (2026년)</caption>
+                <thead><tr><th>항목</th><th>값</th></tr></thead>
+                <tbody>
+                  <tr><td>근속연수공제</td><td>5년↓ 100만×n / 10년↓ 500만+200만×(n−5) / 20년↓ 1,500만+250만×(n−10) / 20년↑ 4,000만+300만×(n−20)</td></tr>
+                  <tr><td>환산급여공제</td><td>800만↓ 전액 / 7,000만↓ 800만+60% / 1억↓ 4,520만+55% / 3억↓ 6,170만+45% / 3억↑ 1억5,170만+35%</td></tr>
+                  <tr><td>기본세율</td><td>6% ~ 45% (8구간, 누진공제)</td></tr>
+                  <tr><td>연금 감면</td><td>1~10년차 70% · 11~20년차 60% · 21년차~ 50%</td></tr>
+                  <tr><td>연금수령한도</td><td>평가액 ÷ (11 − 연차) × 120% · 11년차부터 없음</td></tr>
+                  <tr><td>사적연금 연금소득세</td><td>5.5% / 4.4% / 3.3% (지방세 포함) · 종신 3.3%</td></tr>
+                  <tr><td>사적연금 분리과세 기준</td><td>연 1,500만 원 (초과 시 그해 전액 16.5% 또는 종합과세)</td></tr>
+                  <tr><td>연금외수령 세율</td><td>퇴직금 재원 퇴직소득세 100% · 세액공제분 16.5%</td></tr>
+                  <tr><td>지방소득세</td><td>소득세의 10%</td></tr>
+                  <tr><td>종신 가정</td><td>100세까지 수령</td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>참고용 추정입니다.</strong> 2026-12-15에 확인한 소득세법(제48조·제129조, 2026-01-01 시행)과 국세청 원천징수 안내를 기준으로 계산했습니다. 반영하지 않은 것: 퇴직금 산정 방식(평균임금·DB 운용성과), 연금 개시 전 중도인출·부분해지, 연금수령 3요건(55세 이후·가입 5년·한도 이내) 중 가입기간 요건의 개별 판정, IRP 수수료, 사적연금소득이 1,500만 원을 넘을 때의 종합과세 세액(연금소득공제·다른 소득과 합산), 건강보험료(현재 부과되지 않음), 상속·증여, 회사가 별도로 정한 퇴직연금 규약. 퇴직금이 2025년 이전 발생분과 섞여 있으면 2016~2019년 경과규정이 적용될 수 있습니다. 실제 세액은 회사 원천징수와 홈택스·세무 전문가 확인으로 확정하세요. 입력값은 브라우저 밖으로 나가지 않습니다.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>2026 퇴직연금(DC·DB·IRP) 수령 시뮬레이터 · 일시금 vs 연금 세후 실수령 비교</strong> · 자동화웹도구스튜디오 · 단일 HTML 파일 · 외부 요청 없음 · 2026-12-15 제작</p>
+    <p class="mono">세율·공제는 화면의 “계산 근거”에 적힌 값을 코드에 그대로 옮겨 계산합니다.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CALC CORE BEGIN (14) ===== */
+/* 순수 계산 함수. DOM 없이 computePension(input)으로 시험 가능. */
+
+var RP = {
+  year: 2026,
+  asOf: "2026-12-15",
+  law: "소득세법 제129조 제1항 제5호의3 (법률 제21221호, 2026-01-01 시행)",
+  localTax: 0.10,
+  splitLimit: 15000000,
+  etcRate: 0.165,
+  limitSpan: 11,
+  limitBase: 1.2,
+  limitYears: 10,
+  lifeEnd: 100,
+  lifeRate: 0.033,
+  minAge: 55,
+  maxMoneyMan: 300000,
+  /* 근속연수공제 구간 [상한(년), 기준액, 1년당] */
+  svcDed: [[5, 0, 1000000], [10, 5000000, 2000000], [20, 15000000, 2500000], [Infinity, 40000000, 3000000]],
+  /* 환산급여공제 구간 [상한(원), 기준액, 공제율] */
+  convDed: [[8000000, 0, 1], [70000000, 8000000, 0.6], [100000000, 45200000, 0.55],
+            [300000000, 61700000, 0.45], [Infinity, 151700000, 0.35]],
+  /* 기본세율 [상한(원), 세율, 누진공제] */
+  brackets: [[14000000, 0.06, 0], [50000000, 0.15, 1260000], [88000000, 0.24, 5760000],
+             [150000000, 0.35, 15440000], [300000000, 0.38, 19940000], [500000000, 0.40, 25940000],
+             [1000000000, 0.42, 35940000], [Infinity, 0.45, 65940000]]
+};
+
+var RP_KIND = {
+  dc: { name: "DC형 (확정기여)", short: "DC",
+        hint: "DC형은 회사가 낸 부담금을 내가 운용하고, 퇴직 때 평가액을 IRP로 옮겨 연금으로 받습니다. 운용수익이 더해진 평가액이 과세 기준입니다." },
+  db: { name: "DB형 (확정급여)", short: "DB",
+        hint: "DB형은 퇴직금이 근속연수와 평균임금으로 확정됩니다. 이 돈을 IRP로 이전해 연금으로 받으면 같은 감면(70·60·50%)이 적용됩니다." },
+  irp: { name: "IRP (개인형 퇴직연금)", short: "IRP",
+        hint: "IRP는 퇴직금과 추가 납입금을 함께 굴리는 계좌입니다. 추가 납입금은 세액공제 여부에 따라 세율이 달라져 재원을 나눠 계산합니다." }
+};
+
+var RP_PERIOD = [
+  { id: "lump", name: "일시금", short: "일시금", n: 0, life: false, note: "퇴직 시 한 번에" },
+  { id: "p5", name: "5년 연금", short: "5년", n: 5, life: false, note: "매년 1/5씩" },
+  { id: "p10", name: "10년 연금", short: "10년", n: 10, life: false, note: "30% 감면 구간만" },
+  { id: "p15", name: "15년 연금", short: "15년", n: 15, life: false, note: "11년차부터 40%" },
+  { id: "p20", name: "20년 연금", short: "20년", n: 20, life: false, note: "40% 감면 끝" },
+  { id: "life", name: "종신 연금 (100세까지)", short: "종신", n: 0, life: true, note: "3.3% + 50% 감면" }
+];
+
+function rp_period(id) {
+  for (var i = 0; i < RP_PERIOD.length; i++) if (RP_PERIOD[i].id === id) return RP_PERIOD[i];
+  return RP_PERIOD[2];
+}
+
+function rp_num(v, d) {
+  var n = typeof v === "number" ? v : parseFloat(v);
+  return isFinite(n) ? n : d;
+}
+function rp_round(x) { return Math.floor(x + 0.5); }
+function rp_r2(x) { return Math.round(x * 100) / 100; }
+
+function rp_svcDeduction(years) {
+  var t = RP.svcDed;
+  for (var i = 0; i < t.length; i++) {
+    if (years <= t[i][0]) {
+      var from = i === 0 ? 0 : t[i - 1][0];
+      return t[i][1] + (years - from) * t[i][2];
+    }
+  }
+  return 0;
+}
+function rp_convDeduction(conv) {
+  if (conv <= 0) return 0;
+  var t = RP.convDed;
+  for (var i = 0; i < t.length; i++) {
+    if (conv <= t[i][0]) {
+      var from = i === 0 ? 0 : t[i - 1][0];
+      return t[i][1] + (conv - from) * t[i][2];
+    }
+  }
+  return 0;
+}
+function rp_incomeTax(base) {
+  if (base <= 0) return 0;
+  for (var i = 0; i < RP.brackets.length; i++) {
+    if (base <= RP.brackets[i][0]) return base * RP.brackets[i][1] - RP.brackets[i][2];
+  }
+  return 0;
+}
+
+/* 퇴직소득세(일시금 기준). pay·결과 모두 원 단위. */
+function rp_severance(pay, years) {
+  var y = Math.max(1, years);
+  var ded = Math.min(pay, rp_svcDeduction(y));
+  var conv = (pay - ded) * 12 / y;
+  if (conv < 0) conv = 0;
+  var convDed = Math.min(conv, rp_convDeduction(conv));
+  var base = Math.max(0, conv - convDed);
+  var convTax = rp_incomeTax(base);
+  var tax = rp_round(convTax / 12 * y);
+  var local = rp_round(tax * RP.localTax);
+  return {
+    years: y, pay: pay, ded: ded, conv: conv, convDed: convDed, base: base,
+    convTax: convTax, tax: tax, local: local, total: tax + local,
+    net: pay - tax - local, rate: pay > 0 ? (tax + local) / pay : 0
+  };
+}
+
+/* 실제 수령연차에 따른 퇴직소득세 감면 배율 */
+function rp_discount(year) {
+  if (year <= 10) return 0.70;
+  if (year <= 20) return 0.60;
+  return 0.50;
+}
+
+/* 사적연금 연금소득세율 (지방소득세 포함) */
+function rp_penRate(age, life) {
+  if (life) return RP.lifeRate;
+  if (age < 70) return 0.055;
+  if (age < 80) return 0.044;
+  return 0.033;
+}
+
+/* 연금수령한도: 평가액 ÷ (11 − 연차) × 120%, 11년차부터 없음 */
+function rp_limit(bal, year) {
+  if (year > RP.limitYears) return Infinity;
+  return rp_round(bal / (RP.limitSpan - year) * RP.limitBase);
+}
+
+/* A: 퇴직금 재원, B: 세액공제분 재원, C: 미공제 재원(원금 C0 + 운용수익) — 모두 개시 시점 평가액(원) */
+function rp_simulate(A, B, C, C0, startAge, n, ret, rateA, life) {
+  var V0 = A + B + C;
+  if (n <= 0) {
+    return { rows: [], pay: 0, tax: 0, net: 0, out: 0, monthly: 0, V0: V0,
+             taxA: 0, taxS: 0, discSave: 0, outYears: 0, splitYears: 0, first: 0 };
+  }
+  var sA = V0 > 0 ? A / V0 : 0;
+  var sB = V0 > 0 ? B / V0 : 0;
+  var sCk = V0 > 0 ? C0 / V0 : 0;
+  var sCy = V0 > 0 ? (C - C0) / V0 : 0;
+  var W;
+  if (ret > 0) W = rp_round(V0 * ret / (1 - Math.pow(1 + ret, -n)));
+  else W = rp_round(V0 / n);
+  var bal = V0, totPay = 0, totTax = 0, totOut = 0, totTaxA = 0;
+  var totDisc = 0, outYears = 0, splitYears = 0;
+  var rows = [];
+  for (var y = 1; y <= n; y++) {
+    var open = bal;
+    var lim = rp_limit(open, y);
+    var grown = bal * (1 + ret);
+    var pay = (y === n) ? rp_round(grown) : Math.min(W, rp_round(grown));
+    if (pay < 0) pay = 0;
+    var pen = Math.min(pay, lim);
+    var out = pay - pen;
+    var age = startAge + y - 1;
+    var penA = pen * sA, penB = pen * sB, penY = pen * sCy, penFree = pen * sCk;
+    var outA = out * sA, outB = out * sB, outY = out * sCy;
+    var penS = penB + penY;
+    var outS = outB + outY;
+    var disc = rp_discount(y);
+    var taxAall = penA * rateA * disc + outA * rateA;
+    var taxSall = (penS > RP.splitLimit ? penS * RP.etcRate : penS * rp_penRate(age, life)) + outS * RP.etcRate;
+    var taxA = rp_round(taxAall);
+    var tax = rp_round(taxAall + taxSall);
+    var taxS = tax - taxA;
+    var net = pay - tax;
+    if (out > 0) outYears += 1;
+    if (penS > RP.splitLimit) splitYears += 1;
+    totDisc += penA * rateA * (1 - disc);
+    rows.push({
+      year: y, age: age, pay: pay, limit: lim, pen: pen, out: out, tax: tax, net: net,
+      penA: penA, penS: penS, penFree: penFree, outA: outA, outS: outS,
+      taxA: taxA, taxS: taxS, discount: disc, split: penS > RP.splitLimit
+    });
+    totPay += pay; totTax += tax; totOut += out; totTaxA += taxA;
+    bal = grown - pay;
+  }
+  return {
+    rows: rows, pay: totPay, tax: totTax, net: totPay - totTax,
+    out: totOut, monthly: totPay - totTax > 0 ? (totPay - totTax) / n / 12 : 0,
+    outYears: outYears, splitYears: splitYears, V0: V0, first: W,
+    taxA: totTaxA, taxS: totTax - totTaxA, discSave: rp_round(totDisc)
+  };
+}
+
+/* i = { kind, years, pay(만원), quitAge, startAge, period, addCredit(만원), addPlain(만원), ret(%) } */
+function computePension(input) {
+  var inp = input || {};
+  var errors = [], warnings = [];
+  var kind = (inp.kind === "db" || inp.kind === "irp") ? inp.kind : "dc";
+  var years = rp_num(inp.years, 20);
+  var payMan = rp_num(inp.pay, 0);
+  var pay = payMan * 10000;
+  var quitAge = rp_num(inp.quitAge, 55);
+  var startAge = rp_num(inp.startAge, 60);
+  var addCredit = rp_num(inp.addCredit, 0) * 10000;
+  var addPlain = rp_num(inp.addPlain, 0) * 10000;
+  var ret = rp_num(inp.ret, 4) / 100;
+  var per = rp_period(inp.period);
+  var M = RP.maxMoneyMan * 10000;
+
+  if (!(years >= 1) || years > 45) errors.push("근속연수는 1~45년 사이로 넣어 주세요.");
+  if (!(pay > 0)) errors.push("퇴직금 총액을 100만 원 이상 입력해 주세요.");
+  if (pay > M) errors.push("퇴직금이 너무 큽니다. 30억 원 이하로 넣어 주세요.");
+  if (quitAge < 40 || quitAge > 80) errors.push("퇴직 나이는 40~80세 사이로 넣어 주세요.");
+  if (startAge < RP.minAge || startAge > 90) errors.push("연금 개시 나이는 55~90세 사이로 넣어 주세요.");
+  if (startAge < quitAge) errors.push("연금 개시 나이가 퇴직 나이보다 빠를 수 없습니다.");
+  if (!(addCredit >= 0) || addCredit > 100000 * 10000) errors.push("세액공제 받은 추가납입금은 0~10억 원 사이로 넣어 주세요.");
+  if (!(addPlain >= 0) || addPlain > 100000 * 10000) errors.push("세액공제 받지 않은 원금은 0~10억 원 사이로 넣어 주세요.");
+  if (!(ret >= 0) || ret > 0.15) errors.push("예상 수익률은 0~15% 사이로 넣어 주세요.");
+  if (errors.length) return { ok: false, errors: errors, warnings: warnings };
+
+  var accYears = startAge - quitAge;
+  var g = Math.pow(1 + ret, accYears);
+  var A = pay, B = addCredit, C = addPlain;
+  var A1 = A * g, B1 = B * g, C1 = C * g;
+  var V0 = A1 + B1 + C1;
+  var sev = rp_severance(A, years);
+  var rateA = A > 0 ? sev.total / A : 0;
+
+  /* 일시금: 퇴직 시점에 전액 수령 */
+  var lumpPay = A + B + C;
+  var lumpTaxB = rp_round(B * RP.etcRate);
+  var lump = {
+    id: "lump", name: "일시금", short: "일시금", n: 0, life: false, note: "퇴직 시 한 번에",
+    pay: lumpPay, tax: sev.total + lumpTaxB, net: lumpPay - sev.total - lumpTaxB,
+    out: 0, outYears: 0, splitYears: 0, monthly: 0,
+    taxA: sev.total, taxS: lumpTaxB, discSave: 0, first: 0,
+    rows: [{
+      year: 0, age: quitAge, pay: lumpPay, limit: 0, pen: 0, out: 0,
+      tax: sev.total + lumpTaxB, net: lumpPay - sev.total - lumpTaxB,
+      penA: 0, penS: 0, penFree: 0, outA: A, outS: B,
+      taxA: sev.total, taxS: lumpTaxB, discount: 0, split: false
+    }]
+  };
+
+  var options = [lump];
+  for (var pi = 1; pi < RP_PERIOD.length; pi++) {
+    var p = RP_PERIOD[pi];
+    var nn = p.life ? Math.max(1, RP.lifeEnd - startAge) : p.n;
+    var sim = rp_simulate(A1, B1, C1, C, startAge, nn, ret, rateA, p.life);
+    options.push({
+      id: p.id, name: p.name, short: p.short, n: nn, life: p.life, note: p.note,
+      pay: sim.pay, tax: sim.tax, net: sim.net, out: sim.out,
+      outYears: sim.outYears, splitYears: sim.splitYears, monthly: sim.monthly,
+      rows: sim.rows, taxA: sim.taxA, taxS: sim.taxS, discSave: sim.discSave, first: sim.first
+    });
+  }
+
+  var current = options[0];
+  for (var oi = 0; oi < options.length; oi++) if (options[oi].id === per.id) current = options[oi];
+
+  /* 재원별 합계(선택 방식) */
+  var layer = { a: 0, s: 0, free: 0, taxA: 0, taxS: 0 };
+  if (per.id === "lump") {
+    layer.a = A; layer.s = B; layer.free = C; layer.taxA = sev.total; layer.taxS = lumpTaxB;
+  } else {
+    for (var ri = 0; ri < current.rows.length; ri++) {
+      var r0 = current.rows[ri];
+      layer.a += r0.penA + r0.outA;
+      layer.s += r0.penS + r0.outS;
+      layer.free += r0.penFree;
+    }
+    layer.taxA = current.taxA;
+    layer.taxS = current.taxS;
+  }
+
+  if (current.out > 0) {
+    warnings.push("연금수령한도를 넘는 금액 " + rp_eok(current.out) + "이 연금외수령으로 과세됐습니다(퇴직금 재원은 퇴직소득세 100%·세액공제분은 16.5%). 받는 기간을 늘리거나 연간 수령액을 한도 안으로 줄이면 감면이 살아납니다.");
+  }
+  if (current.splitYears > 0) {
+    warnings.push("사적연금소득(세액공제분·운용수익)이 연 1,500만 원을 넘는 해가 " + current.splitYears + "번 있어 그해 전액을 16.5%로 계산했습니다. 종합과세를 고르면 연금소득공제를 받아 달라질 수 있습니다.");
+  }
+  if (accYears > 0) {
+    warnings.push("일시금은 퇴직 시점, 연금은 " + startAge + "세 개시 이후 금액입니다. 그 사이 운용수익(" + accYears + "년)이 연금 쪽에 붙어 있어 총액 비교에는 수익이 섞여 있습니다. 세금은 ‘퇴직금 재원’과 ‘감면’ 기준으로 보세요.");
+  }
+  if (per.id === "p5") {
+    warnings.push("IRP 연금은 5년 이상 지급해야 하고, 5년 균등 수령은 1년차 한도(평가액의 12%)를 크게 넘습니다. 한도를 지키려면 15년 이상으로 늘리는 편이 유리합니다.");
+  }
+  if (per.id === "p10") {
+    warnings.push("10년 균등 수령은 초반 한도(평가액의 12%)를 조금씩 넘습니다. 남은 금액은 다음 해로 미루거나 15년으로 늘려 보세요.");
+  }
+  if (per.id === "p15" || per.id === "p20" || per.id === "life") {
+    warnings.push("11년차부터 감면이 40%, 21년차부터 50%로 커집니다. 이 방식은 그 구간까지 수령이 이어집니다.");
+  }
+  if (per.life) {
+    warnings.push("종신은 " + startAge + "세부터 100세까지로 계산했고, 세액공제분에는 종신계약 세율 3.3%를 적용했습니다(종신형 연금보험·종신계약 요건 충족 시).");
+  }
+  if (startAge === RP.minAge) {
+    warnings.push("55세에 시작하면 20년 감면 구간을 끝까지 쓸 수 있습니다. 대신 개시 시점까지 운용수익이 적어 평가액이 작습니다.");
+  }
+  if (startAge >= 70 && !per.life) {
+    warnings.push("개시가 늦어 실제 수령연차가 짧습니다. 21년차(감면 50%) 구간에는 들어가지 못합니다.");
+  }
+  if (ret === 0) {
+    warnings.push("수익률을 0%로 두면 운용수익 없이 순수한 세금 차이만 비교됩니다.");
+  }
+  if (kind === "db") {
+    warnings.push("DB형은 퇴직 시 확정된 퇴직금을 IRP로 이전해야 연금 감면을 받을 수 있습니다. 이전하지 않고 회사에서 바로 받으면 일시금 과세입니다.");
+  }
+  if (kind === "dc") {
+    warnings.push("DC형은 퇴직 전 운용성과에 따라 퇴직금(평가액)이 달라집니다. 여기 넣은 금액은 퇴직 시점 확정액으로 보세요.");
+  }
+  if (addCredit >= RP.splitLimit) {
+    warnings.push("세액공제 받은 추가납입금이 1,500만 원 이상이면 한 해에 나눠 받을 때 사적연금 1,500만 원 기준에 걸릴 수 있습니다.");
+  }
+
+  return {
+    ok: true, errors: [], warnings: warnings,
+    kind: kind, kindName: RP_KIND[kind].name,
+    input: {
+      years: years, pay: pay, quitAge: quitAge, startAge: startAge, period: per.id,
+      addCredit: addCredit, addPlain: addPlain, ret: ret, accYears: accYears
+    },
+    sev: sev, rateA: rateA, A: A, B: B, C: C,
+    A1: A1, B1: B1, C1: C1, V0: V0, g: g,
+    lump: lump, options: options, current: current,
+    period: per, life: per.life,
+    layer: layer, discount: current.discSave
+  };
+}
+
+function rp_eok(n) {
+  var v = Math.round(n || 0);
+  if (!v) return "0원";
+  var a = Math.abs(v), sign = v < 0 ? "−" : "";
+  if (a % 10000 === 0) {
+    var man = a / 10000;
+    if (man >= 10000) {
+      var eok = Math.floor(man / 10000), rest = man - eok * 10000;
+      if (rest === 0) return sign + eok + "억 원";
+      return sign + eok + "억 " + rp_man(rest) + "만 원";
+    }
+    if (man >= 100) return sign + rp_man(man) + "만 원";
+  }
+  return sign + rp_man(a) + "원";
+}
+function rp_man(n) {
+  var s = String(Math.round(Math.abs(n))), out = "", c = 0;
+  for (var i = s.length - 1; i >= 0; i--) {
+    out = s.charAt(i) + out; c++;
+    if (c % 3 === 0 && i > 0) out = "," + out;
+  }
+  return out;
+}
+/* ===== CALC CORE END (14) ===== */
+
+/* ---------- 화면 ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form");
+  var errBox = $("errBox");
+  var warnBox = $("warnBox");
+  var last = null;
+  var kind = "dc";
+  var period = "p10";
+
+  function fmtW(n) {
+    var v = Math.round(n || 0);
+    return (v < 0 ? "−" : "") + rp_man(Math.abs(v)) + "원";
+  }
+  function fmtN(n) { return rp_man(Math.round(n || 0)); }
+  function fmtEok(n) { return rp_eok(n); }
+  function fmtRate(v, d) { return (v * 1).toFixed(d === undefined ? 2 : d) + "%"; }
+
+  function readInput() {
+    return {
+      kind: kind,
+      years: $("years").value,
+      pay: $("pay").value,
+      quitAge: $("quitAge").value,
+      startAge: $("startAge").value,
+      period: period,
+      addCredit: $("addCredit").value,
+      addPlain: $("addPlain").value,
+      ret: $("ret").value
+    };
+  }
+
+  function syncHints() {
+    $("hintKind").textContent = RP_KIND[kind].hint;
+    var y = rp_num($("years").value, 0), p = rp_num($("pay").value, 0) * 10000;
+    if (y > 0 && p > 0) {
+      var s = rp_severance(p, y);
+      $("hintPay").innerHTML = "근속연수공제 <b>" + fmtEok(s.ded) + "</b> · 환산급여 <b>" + fmtEok(s.conv) +
+        "</b> · 예상 퇴직소득세 <b>" + fmtEok(s.total) + "</b> (실효 " + (s.rate * 100).toFixed(2) + "%)";
+    } else {
+      $("hintPay").textContent = "근속연수와 퇴직금을 넣으면 퇴직소득세를 먼저 계산합니다.";
+    }
+    var ac = rp_num($("addCredit").value, 0) * 10000, ap = rp_num($("addPlain").value, 0) * 10000;
+    $("hintAdd").innerHTML = (ac + ap) > 0
+      ? "추가납입 합계 <b>" + fmtEok(ac + ap) + "</b> · 세액공제분은 연금소득세, 미공제 원금은 비과세입니다."
+      : "IRP에 따로 넣은 돈이 없으면 0으로 두세요.";
+    var qa = rp_num($("quitAge").value, 0), sa = rp_num($("startAge").value, 0);
+    $("hintAge").textContent = (sa >= qa && qa > 0)
+      ? "퇴직 후 " + (sa - qa) + "년을 더 운용하고 " + sa + "세에 연금을 시작합니다." + (sa < 55 ? " 연금은 55세 이후에만 시작할 수 있습니다." : "")
+      : "연금 개시 나이는 퇴직 나이보다 빠를 수 없습니다.";
+    var per = rp_period(period);
+    $("periodUnit").textContent = per.name;
+    var n = per.life ? Math.max(1, RP.lifeEnd - (sa || 60)) : per.n;
+    $("hintPeriod").textContent = per.id === "lump"
+      ? "퇴직할 때 한 번에 받습니다. 퇴직소득세 100%를 내고 감면은 없습니다."
+      : per.name + " · 매년 같은 금액을 " + (per.life ? "100세까지 " + n + "년" : n + "년") +
+        " 동안 받는 가정입니다. 1년차 한도는 개시 시점 평가액의 12%입니다.";
+    var r = rp_num($("ret").value, 0);
+    $("hintRet").innerHTML = r > 0
+      ? "연 " + r.toFixed(1) + "%로 " + Math.max(0, sa - qa) + "년 운용하면 평가액이 " +
+        (Math.pow(1 + r / 100, Math.max(0, sa - qa)) * 100).toFixed(1) + "%가 됩니다."
+      : "0%로 두면 운용수익 없이 세금만 비교합니다.";
+  }
+
+  function render(r) {
+    if (!r.ok) {
+      errBox.hidden = false;
+      errBox.textContent = r.errors.join(" ");
+      $("results").classList.add("stale");
+      $("heroV").textContent = "—";
+      $("heroS").textContent = "입력값을 확인해 주세요. 아래 숫자는 마지막으로 계산된 값입니다.";
+      return;
+    }
+    errBox.hidden = true;
+    errBox.textContent = "";
+    $("results").classList.remove("stale");
+
+    if (r.warnings.length) {
+      warnBox.hidden = false;
+      warnBox.innerHTML = "<ul>" + r.warnings.map(function (w) { return "<li><strong>확인</strong> " + w + "</li>"; }).join("") + "</ul>";
+    } else {
+      warnBox.hidden = true;
+      warnBox.innerHTML = "";
+    }
+
+    var cur = r.current, lump = r.lump, s = r.sev;
+    var heroBox = $("heroBox");
+    heroBox.classList.remove("good", "bad");
+    heroBox.classList.add("good");
+    $("heroK").textContent = cur.id === "lump" ? "일시금 실수령액 (세후)" : cur.short + " 연금 총 실수령액 (세후)";
+    $("heroV").textContent = fmtW(cur.net);
+    $("heroS").innerHTML = (cur.id === "lump" ? '<span class="pill info">일시금</span>' : '<span class="pill good">연금</span>') +
+      cur.name + " · 세전 " + fmtEok(cur.pay) + " · 세금 " + fmtEok(cur.tax) +
+      (cur.n > 0 ? " · 월평균 " + fmtEok(cur.monthly) : "");
+    $("heroSave").textContent = cur.discSave > 0 ? "−" + fmtW(cur.discSave) : "0원";
+    var fullTax = cur.discSave + cur.taxA;
+    $("heroSaveS").innerHTML = cur.id === "lump"
+      ? "일시금은 감면이 없습니다. 연금으로 바꾸면 얼마가 줄어드는지 비교하세요."
+      : "실제 수령연차 70·60·50% · 감면 없이 냈을 퇴직소득세 " + fmtEok(fullTax) + " 대비 <b>" +
+        (fullTax > 0 ? (cur.discSave / fullTax * 100).toFixed(1) : "0") + "%</b>";
+
+    $("outLumpTax").textContent = fmtW(s.total);
+    $("outLumpTaxNote").textContent = "퇴직금 재원 · 퇴직 시점 기준";
+    $("outTax").textContent = fmtW(cur.tax);
+    $("outTaxNote").textContent = cur.n > 0
+      ? cur.n + "년 합계 · 세전의 " + (cur.pay > 0 ? (cur.tax / cur.pay * 100).toFixed(2) : "0") + "%"
+      : "퇴직금 + 추가납입금";
+    $("outSave").textContent = cur.discSave > 0 ? "−" + fmtW(cur.discSave) : "0원";
+    $("outSaveNote").textContent = cur.discSave > 0
+      ? "감면 없이 냈을 세금 대비 " + (fullTax > 0 ? (cur.discSave / fullTax * 100).toFixed(1) : "0") + "%"
+      : "일시금은 감면 없음";
+    $("outOver").textContent = cur.out > 0 ? fmtW(cur.out) : "0원";
+    $("outOverNote").textContent = cur.out > 0
+      ? "한도 초과 " + cur.outYears + "개년 · 감면 없이 과세"
+      : (cur.id === "lump" ? "일시금은 전액이 연금외수령" : "한도 안에서 받습니다");
+
+    /* 퇴직소득세 */
+    $("sevSub").textContent = "근속 " + s.years + "년 · " + fmtEok(s.pay);
+    $("sevPay").textContent = fmtW(s.pay);
+    $("sevPayNote").textContent = "퇴직금 총액 (세전)";
+    $("sevDed").textContent = "− " + fmtW(s.ded);
+    $("sevDedNote").textContent = "근속 " + s.years + "년 구간";
+    $("sevConv").textContent = fmtW(s.conv);
+    $("sevConvNote").textContent = "(" + fmtN(s.pay) + " − " + fmtN(s.ded) + ") ÷ " + s.years + " × 12";
+    $("sevConvDed").textContent = "− " + fmtW(s.convDed);
+    $("sevConvDedNote").textContent = "환산급여 " + fmtEok(s.conv) + " 구간";
+    $("sevBase").textContent = fmtW(s.base);
+    $("sevBaseNote").textContent = "환산급여 − 환산급여공제";
+    $("sevCalc").textContent = fmtW(s.convTax);
+    $("sevCalcNote").textContent = "과세표준 × 기본세율 − 누진공제";
+    $("sevTax").textContent = fmtW(s.tax);
+    $("sevTaxNote").textContent = "환산 산출세액 ÷ 12 × " + s.years + "년";
+    $("sevLocal").textContent = fmtW(s.local);
+    $("sevTotal").textContent = fmtW(s.total);
+    $("sevTotalNote").textContent = "실효 " + (s.rate * 100).toFixed(2) + "%";
+    $("sevNet").textContent = fmtW(s.net);
+    $("sevNetNote").textContent = "퇴직금만 기준 · 추가납입금 별도";
+    $("sevMsg").innerHTML = "퇴직금 " + fmtEok(s.pay) + "을 일시금으로 받으면 세금 <b>" + fmtEok(s.total) +
+      "</b>를 내고 <b>" + fmtEok(s.net) + "</b>을 받습니다. 이 세금이 연금 감면의 기준 금액입니다.";
+
+    /* 재원별 */
+    $("layerSub").textContent = cur.name;
+    var ly = r.layer;
+    var rowsL = [
+      { n: "퇴직금 (이연퇴직소득)", d: "연금수령 감면 대상", amt: ly.a,
+        rate: cur.id === "lump" ? "퇴직소득세 100%" : "퇴직소득세 × 70·60·50%", tax: ly.taxA },
+      { n: "세액공제분 · 운용수익", d: "연금소득세", amt: ly.s,
+        rate: cur.id === "lump" ? "16.5%" : "5.5·4.4·3.3%", tax: ly.taxS },
+      { n: "세액공제 받지 않은 원금", d: "납입 원금", amt: ly.free, rate: "비과세", tax: 0 }
+    ];
+    $("tbodyLayer").innerHTML = rowsL.map(function (x) {
+      return "<tr><td>" + x.n + '<span class="sub">' + x.d + "</span></td>" +
+        '<td class="num" data-label="지급액">' + fmtN(x.amt) + "원</td>" +
+        '<td class="num" data-label="적용 세율">' + x.rate + "</td>" +
+        '<td class="num" data-label="세금">' + (x.tax > 0 ? fmtN(x.tax) + "원" : '<span class="ok">0원</span>') + "</td></tr>";
+    }).join("");
+    $("layerMsg").innerHTML = "세 재원을 합치면 " + fmtEok(ly.a + ly.s + ly.free) + "이고 세금은 " +
+      fmtEok(ly.taxA + ly.taxS) + "입니다. 재원 비중은 퇴직금 " +
+      (r.V0 > 0 ? (r.A1 / r.V0 * 100).toFixed(1) : "0") + "% · 세액공제분 " +
+      (r.V0 > 0 ? (r.B1 / r.V0 * 100).toFixed(1) : "0") + "% · 미공제 원금 " +
+      (r.V0 > 0 ? (r.C / r.V0 * 100).toFixed(1) : "0") + "% 입니다.";
+
+    /* 연차별 */
+    $("yearSub").textContent = cur.id === "lump" ? "일시금" : cur.n + "년 · 1년차 " + fmtEok(cur.rows.length ? cur.rows[0].pay : 0);
+    $("tbodyYear").innerHTML = cur.rows.map(function (x) {
+      var head = x.year === 0 ? "일시금" : x.year + "년차";
+      var sub = x.year === 0 ? "퇴직 " + x.age + "세" : x.age + "세";
+      return "<tr>" +
+        "<td>" + head + '<span class="sub">' + sub + "</span></td>" +
+        '<td class="num" data-label="지급액">' + fmtN(x.pay) + "원</td>" +
+        '<td class="num" data-label="한도">' + (x.year === 0 ? "—" : (x.limit === Infinity ? "없음" : fmtN(x.limit) + "원")) + "</td>" +
+        '<td class="num" data-label="연금외">' + (x.out > 0 ? '<span class="no">' + fmtN(x.out) + "원</span>" : "0원") + "</td>" +
+        '<td class="num" data-label="세금">' + fmtN(x.tax) + "원</td>" +
+        '<td class="num" data-label="실수령">' + fmtN(x.net) + "원</td></tr>";
+    }).join("");
+    $("yearMsg").innerHTML = cur.id === "lump"
+      ? "일시금은 한 해에 전액을 받고 퇴직소득세를 한 번에 냅니다. 연금으로 나눠 받으면 실제 수령연차에 따라 70·60·50%만 냅니다."
+      : "1년차 한도는 개시 시점 평가액의 12%(= 120 ÷ (11 − 1))이고 해마다 남은 평가액으로 다시 계산합니다. 한도를 넘은 금액은 연금외수령으로 세금이 커지고, 11년차부터는 한도가 사라집니다.";
+
+    /* 비교 */
+    $("cmpSub").textContent = "일시금 퇴직소득세 " + fmtEok(s.total) + " 기준";
+    var maxNet = 0, i;
+    for (i = 0; i < r.options.length; i++) if (r.options[i].net > maxNet) maxNet = r.options[i].net;
+    $("chart").innerHTML = r.options.map(function (o) {
+      var w = maxNet > 0 ? Math.max(2, Math.round(o.net / maxNet * 100)) : 0;
+      return '<div class="crow' + (o.id === r.period.id ? " now" : "") + '">' +
+        '<span class="cl">' + o.short + "</span>" +
+        '<span class="cbar"><i style="width:' + w + '%"></i></span>' +
+        '<span class="cv">' + fmtEok(o.net) + "</span></div>";
+    }).join("");
+    $("tbodyCmp").innerHTML = r.options.map(function (o) {
+      return '<tr class="' + (o.id === r.period.id ? "now" : "") + '">' +
+        "<td>" + o.name + '<span class="sub">' + o.note + "</span></td>" +
+        '<td class="num" data-label="세전">' + fmtN(o.pay) + "원</td>" +
+        '<td class="num" data-label="세금">' + fmtN(o.tax) + "원</td>" +
+        '<td class="num" data-label="실수령">' + fmtN(o.net) + "원</td>" +
+        '<td class="num" data-label="월평균">' + (o.n > 0 ? fmtN(o.monthly) + "원" : "—") + "</td>" +
+        '<td class="num" data-label="감면">' + (o.discSave > 0 ? fmtN(o.discSave) + "원" : "—") + "</td></tr>";
+    }).join("");
+    var best = r.options[1];
+    for (i = 1; i < r.options.length; i++) if (r.options[i].discSave > best.discSave) best = r.options[i];
+    var over = [];
+    for (i = 1; i < r.options.length; i++) if (r.options[i].out > 0) over.push(r.options[i].short);
+    $("cmpMsg").innerHTML = "퇴직소득세를 가장 많이 줄이는 방식은 <b>" + best.name + "</b>(" + fmtEok(best.discSave) +
+      (best.discSave + best.taxA > 0 ? " · 감면 없이 냈을 세금의 " + (best.discSave / (best.discSave + best.taxA) * 100).toFixed(1) + "%" : "") + ")입니다. " +
+      "세전·실수령에는 운용수익이 섞여 기간이 길수록 커지고, " +
+      (over.length ? "<b>" + over.join("·") + "</b>은(는) 연금수령한도를 넘겨 일부가 연금외수령으로 과세됩니다." : "모든 방식이 한도 안에 들어갑니다.");
+
+    var spanLabel = cur.id === "lump"
+      ? "없음 (퇴직소득세 100%)"
+      : (cur.n <= 10 ? "1~" + cur.n + "년차 70%"
+        : (cur.n <= 20 ? "1~10년차 70% · 11~" + cur.n + "년차 60%"
+          : "1~10년차 70% · 11~20년차 60% · 21~" + cur.n + "년차 50%"));
+    $("rateMsg").innerHTML = "이번 계산에 적용된 퇴직소득세 감면은 <b>" + spanLabel + "</b>이고, 개시 " +
+      r.input.startAge + "세 기준 사적연금 연금소득세율은 " + fmtRate(rp_penRate(r.input.startAge, r.life) * 100, 1) + "입니다.";
+  }
+
+  function update() {
+    syncHints();
+    try {
+      last = computePension(readInput());
+      render(last);
+    } catch (e) {
+      errBox.hidden = false;
+      errBox.textContent = "계산 중 오류: " + e.message;
+    }
+  }
+
+  function summaryText() {
+    var r = last;
+    if (!r || !r.ok) return "";
+    var cur = r.current, s = r.sev, L = [];
+    L.push("[2026 퇴직연금 · " + r.kindName + " · " + (cur.id === "lump" ? "일시금" : cur.short + " 연금") + "]");
+    L.push("근속 " + s.years + "년 · 퇴직금 " + fmtW(s.pay) + " · 퇴직 " + r.input.quitAge + "세 · 개시 " + r.input.startAge + "세 · 수익률 " + r.input.ret.toFixed(1) + "%");
+    L.push("추가납입: 세액공제분 " + fmtW(r.B) + " · 미공제 원금 " + fmtW(r.C));
+    L.push("");
+    L.push("■ 일시금");
+    L.push("근속연수공제 " + fmtW(s.ded) + " · 환산급여 " + fmtW(s.conv) + " · 환산급여공제 " + fmtW(s.convDed));
+    L.push("과세표준 " + fmtW(s.base) + " · 퇴직소득세 " + fmtW(s.tax) + " + 지방 " + fmtW(s.local) + " = " + fmtW(s.total));
+    L.push("실수령 " + fmtW(r.lump.net) + " (세금 " + fmtW(r.lump.tax) + ")");
+    L.push("");
+    L.push("■ " + cur.name);
+    L.push("세전 " + fmtW(cur.pay) + " · 세금 " + fmtW(cur.tax) + " · 실수령 " + fmtW(cur.net));
+    L.push("퇴직소득세 감면 " + fmtW(cur.discSave) + " (감면 없이 냈을 세금 " + fmtW(cur.discSave + cur.taxA) + " 대비 " +
+      (cur.discSave + cur.taxA > 0 ? (cur.discSave / (cur.discSave + cur.taxA) * 100).toFixed(1) : "0") + "%)");
+    if (cur.out > 0) L.push("연금수령한도 초과(연금외수령) " + fmtW(cur.out) + " · " + cur.outYears + "개년");
+    L.push("건강보험료: 사적연금은 2026년 현재 부과 대상 아님(0원 · 부과 추진 중, 미확정)");
+    if (cur.n > 0) L.push("월평균 실수령 " + fmtW(cur.monthly) + " · " + cur.n + "년");
+    L.push("");
+    L.push("■ 방식별 (세후)");
+    for (var i = 0; i < r.options.length; i++) {
+      var o = r.options[i];
+      L.push(o.short + ": 세전 " + fmtN(o.pay) + "원 · 세금 " + fmtN(o.tax) + "원 · 실수령 " + fmtN(o.net) + "원" +
+        (o.n > 0 ? " · 월평균 " + fmtN(o.monthly) + "원" : "") +
+        (o.discSave > 0 ? " · 감면 " + fmtN(o.discSave) + "원" : ""));
+    }
+    L.push("");
+    L.push("※ 2026-12-15 기준 참고용 추정입니다. 2026-01-01 시행 소득세법(제48조·제129조)과 국세청 원천징수 안내를 반영했습니다. 실제 세액은 회사 원천징수와 홈택스로 확인하세요.");
+    return L.join("\n");
+  }
+
+  function showToast(msg) {
+    var toast = $("toast");
+    toast.textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { toast.classList.remove("on"); }, 2200);
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    if (!text) { showToast("입력값을 확인하세요"); return; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showToast(ok ? "결과 요약을 복사했습니다" : "복사가 막혔습니다. 인쇄로 저장하세요");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("결과 요약을 복사했습니다");
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function setKind(next) {
+    kind = (next === "db" || next === "irp") ? next : "dc";
+    $("kindDc").classList.toggle("on", kind === "dc");
+    $("kindDc").setAttribute("aria-pressed", kind === "dc" ? "true" : "false");
+    $("kindDb").classList.toggle("on", kind === "db");
+    $("kindDb").setAttribute("aria-pressed", kind === "db" ? "true" : "false");
+    $("kindIrp").classList.toggle("on", kind === "irp");
+    $("kindIrp").setAttribute("aria-pressed", kind === "irp" ? "true" : "false");
+    update();
+  }
+
+  function setPeriod(next) {
+    period = rp_period(next).id;
+    var btns = document.querySelectorAll("#periodGroup button");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-period") === period;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    update();
+  }
+
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
+  $("kindDc").addEventListener("click", function () { setKind("dc"); });
+  $("kindDb").addEventListener("click", function () { setKind("db"); });
+  $("kindIrp").addEventListener("click", function () { setKind("irp"); });
+  $("periodGroup").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-period]") : null;
+    if (b) setPeriod(b.getAttribute("data-period"));
+  });
+
+  $("btnCopy").addEventListener("click", copySummary);
+  $("btnPrint").addEventListener("click", function () { window.print(); });
+  $("btnReset").addEventListener("click", function () {
+    $("years").value = "20";
+    $("pay").value = "20000";
+    $("quitAge").value = "55";
+    $("startAge").value = "60";
+    $("addCredit").value = "1000";
+    $("addPlain").value = "500";
+    $("ret").value = "4.0";
+    setKind("dc");
+    setPeriod("p10");
+  });
+
+  window.RetirementPension = {
+    compute: computePension,
+    severance: rp_severance,
+    discount: rp_discount,
+    penRate: rp_penRate,
+    limit: rp_limit,
+    simulate: rp_simulate,
+    eok: rp_eok,
+    constants: {
+      localTax: RP.localTax, splitLimit: RP.splitLimit, etcRate: RP.etcRate,
+      limitSpan: RP.limitSpan, limitBase: RP.limitBase, limitYears: RP.limitYears,
+      lifeEnd: RP.lifeEnd, lifeRate: RP.lifeRate, minAge: RP.minAge,
+      svcDed: RP.svcDed, convDed: RP.convDed, brackets: RP.brackets,
+      periods: RP_PERIOD, kinds: RP_KIND, asOf: RP.asOf, law: RP.law
+    }
+  };
+  update();
+})();
+</script>
+</body>
+</html>

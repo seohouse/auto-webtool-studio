@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전세 vs 월세 실질 주거비 계산기 | 전세대출 이자·보증료·기회비용과 월세 세액공제 비교</title>
+<meta name="description" content="전세자금대출 이자·전세보증보험료·자기자본 기회비용과 월세·월세보증금 기회비용·월세 세액공제를 같은 기준으로 환산해 월 실질 주거비와 기간 총액을 비교하고, 손익분기 전세대출 금리를 계산합니다. 복사·인쇄 지원, 브라우저에서만 동작하는 단일 HTML 도구.">
+<meta name="author" content="자동화웹도구스튜디오">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f6f7fa; --panel:#ffffff; --panel-2:#f2f4f8;
+    --ink:#111827; --ink-2:#475569; --ink-3:#6b7280;
+    --line:#e4e8ef; --line-2:#cfd6e2;
+    --brand:#0f766e; --brand-2:#115e59; --brand-soft:#e6f4f1;
+    --good:#0f7a4d; --good-soft:#e6f6ee;
+    --warn:#9a5b00; --warn-soft:#fff4e0;
+    --bad:#b42318; --bad-soft:#fdecea;
+    --seg-j:#0f766e; --seg-w:#d97706; --seg-g:#94a3b8;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.07);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1218; --panel:#171c25; --panel-2:#1e242f; --ink:#eef1f6; --ink-2:#aab4c2;
+      --ink-3:#8b95a5; --line:#262d39; --line-2:#38414f; --brand:#5fd3c4; --brand-2:#8ee6da;
+      --brand-soft:#122523; --good:#5fd39b; --good-soft:#11291f; --warn:#e8b25c;
+      --warn-soft:#2a2214; --bad:#f28b80; --bad-soft:#2c1917;
+      --seg-j:#2f8d81; --seg-w:#b47a1f; --seg-g:#4a5566;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  .wrap{max-width:1160px;margin:0 auto;padding:26px 18px 64px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:clamp(23px,3.2vw,32px);line-height:1.2;letter-spacing:-.02em;margin:6px 0 8px}
+  .lede{margin:0;color:var(--ink-2);max-width:64ch;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:18px;align-items:start;margin-top:20px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  .inwrap{min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card-h h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .card-h .sub{margin-left:auto;font-size:11.5px;color:var(--ink-3);text-align:right}
+  .step{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand);color:#031;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .card-b{padding:16px 18px 18px}
+  .hint{font-size:12px;color:var(--ink-3);line-height:1.45;margin:8px 0 0}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .grid2.one{grid-template-columns:1fr}
+  @media (max-width:540px){.grid2{grid-template-columns:1fr}}
+  label{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label .unit{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .iw{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);transition:border-color .15s,box-shadow .15s}
+  .iw:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+  .iw .af{padding:0 11px;color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=number],select{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;padding:10px 11px;border-radius:10px;min-width:0}
+  input[type=number]{-moz-appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]:focus,select:focus{outline:none}
+  select{cursor:pointer;font-size:14.5px;text-overflow:ellipsis}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg label{flex:1 1 30%;min-width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:700;padding:9px 8px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);cursor:pointer;color:var(--ink-2);transition:.15s;position:relative;text-align:center}
+  .seg label small{font-weight:600;font-size:10.5px;color:var(--ink-3);letter-spacing:-.01em}
+  .seg input{position:absolute;opacity:0;width:1px;height:1px}
+  .seg label:hover{border-color:var(--brand)}
+  .seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+  .seg label:has(input:checked) small{color:var(--brand-2)}
+  .seg label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+  .seg.three label{flex:1 1 30%}
+  .hero{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 8%,var(--panel)),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .hero .k{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .hero .v{font-size:clamp(30px,5.2vw,42px);font-weight:800;letter-spacing:-.035em;line-height:1.08;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .hero .s{font-size:13px;color:var(--ink-2);margin:0}
+  .pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:2px}
+  .pill.good{background:var(--good-soft);color:var(--good)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.bad{background:var(--bad-soft);color:var(--bad)}
+  .pill.info{background:var(--brand-soft);color:var(--brand-2)}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media (max-width:560px){.duo{grid-template-columns:1fr}}
+  .duo .card{margin-top:0}
+  .duo .card-b{padding:14px 16px 15px}
+  .duo .k{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--ink-3);margin:0 0 2px;letter-spacing:.02em}
+  .duo .v{font-size:clamp(22px,3.4vw,27px);font-weight:800;letter-spacing:-.03em;margin:0 0 2px;font-variant-numeric:tabular-nums}
+  .duo .n{font-size:11.5px;color:var(--ink-3);margin:0 0 6px}
+  .dot{width:8px;height:8px;border-radius:3px;flex:0 0 auto;display:inline-block}
+  .duo .card.jeonse .v{color:var(--brand-2)}
+  .duo .card.wolse .v{color:var(--warn)}
+  .duo .card.lose{opacity:.92}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media (max-width:420px){.stats{grid-template-columns:1fr}}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);min-width:0}
+  .stat .k{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 0 3px}
+  .stat .v{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+  .stat .n{font-size:11.5px;color:var(--ink-3);margin:2px 0 0}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;font-size:12px;color:var(--ink-3);padding:0 0 8px}
+  th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;word-break:keep-all}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11.5px;font-weight:800;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line-2);white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tr.sum td{font-weight:800;border-top:2px solid var(--line-2);background:var(--panel-2)}
+  tr.cur td{background:var(--brand-soft)}
+  tr.cur td:first-child{font-weight:800}
+  td.neg{color:var(--bad)}
+  td.pos{color:var(--good)}
+  td.hl{font-weight:800}
+  td .sub{display:block;font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:1px}
+  th .sub{display:block;font-size:10.5px;font-weight:600;color:var(--ink-3);text-transform:none;letter-spacing:0}
+  table.cmp td{white-space:nowrap}
+  table.cmp td:first-child{white-space:normal}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mrow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .mrow:last-child{border-bottom:0}
+  .mrow span:first-child{color:var(--ink-2);min-width:0}
+  .mrow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mrow.total{border-top:1px solid var(--line-2);border-bottom:0;margin-top:4px;padding-top:9px;font-size:14.5px}
+  .mrow.total span:first-child{color:var(--ink);font-weight:800}
+  .mrow.total b{font-size:16px}
+  .mrow small{font-size:11px;color:var(--ink-3)}
+  .mrow b.pos{color:var(--good)}
+  .bar{display:flex;height:22px;border-radius:8px;overflow:hidden;border:1px solid var(--line-2);background:var(--panel-2);margin:4px 0 10px}
+  .bar span{display:block;height:100%;transition:width .25s ease}
+  .bar .b-j{background:var(--seg-j)}
+  .bar .b-w{background:var(--seg-w)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+  .legend b{font-variant-numeric:tabular-nums}
+  .tips{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+  .tips li{margin:7px 0}
+  .tips li:first-child{margin-top:0}
+  .tips b{color:var(--ink)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button{font:inherit;font-size:13.5px;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);cursor:pointer;transition:.15s;min-height:44px}
+  button:hover{border-color:var(--brand);color:var(--brand-2)}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){button.primary{color:#04211e}}
+  button.primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
+  details summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:4px}
+  details .body{margin-top:10px;font-size:13px;color:var(--ink-2)}
+  details .body ul{margin:6px 0 0;padding-left:18px}
+  details .body li{margin:4px 0}
+  details .body table{margin-top:8px;font-size:12.5px}
+  details .body tbody td:first-child{white-space:nowrap}
+  .notice{border:1px solid var(--line-2);border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink-2);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px}
+  .notice strong{color:var(--ink)}
+  .err{border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+  .err[hidden]{display:none}
+  .warns{border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);background:var(--warn-soft);border-radius:10px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+  .warns[hidden]{display:none}
+  .warns ul{margin:0;padding-left:16px}
+  .warns li{margin:2px 0}
+  .warns li strong{color:var(--warn)}
+  #results.stale{opacity:.55;transition:opacity .15s}
+  .gauge{position:relative;height:26px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line-2);margin:12px 0 4px}
+  .gauge .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px 0 0 7px;background:color-mix(in srgb,var(--brand) 45%,transparent);transition:width .25s ease}
+  .gauge .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transition:left .25s ease}
+  .gauge .mark::after{content:"";position:absolute;left:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+  .gauge-x{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.6}
+  .mono{font-family:var(--mono);font-size:12px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:560px){
+    table{font-size:12.5px}
+    th,td{padding:7px 4px}
+    table.cmp{font-size:11.5px}
+    table.cmp th,table.cmp td{padding:6px 3px}
+    .card-b{padding:14px 14px 16px}
+    .card-h{padding:13px 14px}
+    details .body table{font-size:11px;table-layout:fixed;width:100%}
+    details .body th,details .body td{white-space:normal;padding:4px 3px;overflow-wrap:anywhere}
+    details .body tbody tr td:first-child{white-space:normal}
+  }
+  /* ---- 모바일: 표를 카드형 2단으로 ---- */
+  @media (max-width:560px){
+    table.cmp thead{display:none}
+    table.cmp tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:1px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+    table.cmp tbody tr:last-child{border-bottom:0}
+    table.cmp tbody td{border:0;padding:0;text-align:left;white-space:normal;font-size:12.5px;min-width:0}
+    table.cmp tbody td .sub{display:inline;font-size:10.5px;margin-left:2px}
+    table.cmp tbody td .sub::before{content:" "}
+    table.cmp4 td:nth-child(1){grid-column:1;grid-row:1;font-weight:700;color:var(--ink)}
+    table.cmp4 td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-weight:800;white-space:nowrap}
+    table.cmp4 td:nth-child(2){grid-column:1;grid-row:2;font-size:11.5px;color:var(--ink-3)}
+    table.cmp4 td:nth-child(2)::before{content:"전세 ";font-weight:700}
+    table.cmp4 td:nth-child(3){grid-column:2;grid-row:2;text-align:right;font-size:11.5px;color:var(--ink-3)}
+    table.cmp4 td:nth-child(3)::before{content:"월세 ";font-weight:700}
+    table.cmp4 tr.sum{background:var(--panel-2);border-radius:8px;padding-left:8px;padding-right:8px;border-bottom:0}
+    table.cmp4 tr.sum td{background:transparent}
+    table.cmp4 tr.sum td:nth-child(2),table.cmp4 tr.sum td:nth-child(3){color:var(--ink-2);font-weight:700}
+    table.cmp4 tr.sum td:nth-child(1),table.cmp4 tr.sum td:nth-child(4){font-size:13.5px}
+    table.cmp5 td:nth-child(1){grid-column:1;grid-row:1;font-weight:700;color:var(--ink)}
+    table.cmp5 td:nth-child(5){grid-column:2;grid-row:1;text-align:right;font-weight:800;white-space:nowrap}
+    table.cmp5 td:nth-child(2){grid-column:1;grid-row:2;font-size:11.5px;color:var(--ink-3)}
+    table.cmp5 td:nth-child(2)::before{content:"전세 ";font-weight:700}
+    table.cmp5 td:nth-child(3){grid-column:2;grid-row:2;text-align:right;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+    table.cmp5 td:nth-child(3)::before{content:"차이 ";font-weight:700}
+    table.cmp5 td:nth-child(4){grid-column:1 / span 2;grid-row:3;text-align:right;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+    table.sens td:nth-child(4)::before{content:"누적 "}
+    table.per td:nth-child(3)::before{content:"월세 ";font-weight:700}
+    table.per td:nth-child(3){grid-column:2;grid-row:2;text-align:right}
+    table.per td:nth-child(4)::before{content:"차이 "}
+    table.cmp5 tr.cur{background:var(--brand-soft);border-radius:8px;padding-left:8px;padding-right:8px;border-bottom:0}
+    table.cmp5 tr.cur td{background:transparent}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;color:#000;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .wrap{padding:0;max-width:none}
+    form,.col-in,.badges,.seg,.eyebrow,.tools,.toast,.tips-card{display:none !important}
+    .layout{display:block;margin:0}
+    .card,.hero{box-shadow:none;border-color:#bbb}
+    .hero,.duo,.stats{break-inside:avoid}
+    .card{break-inside:auto}
+    .card-h{break-after:avoid}
+    tr,td,.mrow{break-inside:avoid}
+    .card + .card,.hero,.duo{margin-top:6px}
+    .bar,.gauge{border-color:#999}
+    details{display:none}
+    .stats{grid-template-columns:1fr 1fr 1fr 1fr;gap:5px;margin-top:6px}
+    .stat{padding:7px 9px}
+    .stat .v{font-size:11pt}
+    .stat .k,.stat .n{font-size:8pt}
+    h1{font-size:15pt;margin:2px 0 3px}
+    .lede{font-size:9pt;max-width:none}
+    .hero{padding:10px 12px}
+    .hero .v{font-size:20pt}
+    .duo{gap:6px;margin-top:6px}
+    .duo .card-b{padding:8px 10px}
+    .duo .v{font-size:13pt}
+    .card-h{padding:7px 10px}
+    .card-b{padding:8px 10px 9px}
+    table{font-size:8.5pt}
+    th,td{padding:3px 4px}
+    td .sub{font-size:7.5pt}
+    .mrow{padding:2px 0;font-size:9pt}
+    .mrow.total b{font-size:10pt}
+    caption,.hint{font-size:8pt}
+    .notice{margin-top:8px;font-size:9pt;padding:8px 10px}
+    footer{margin-top:8px;padding-top:6px;font-size:8.5pt}
+    footer .mono{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="eyebrow">전월세 비교 · 주거비 설계</div>
+    <h1>전세 vs 월세 실질 주거비 계산기</h1>
+    <p class="lede">전세는 <strong>대출이자·보증료·묶인 돈의 기회비용</strong>이 들고, 월세는 <strong>월세·보증금 기회비용에서 세액공제를 뺀 금액</strong>이 듭니다. 같은 기준(월)으로 환산해 <strong>어느 쪽이 매달 얼마 유리한지</strong>와 <strong>손익분기 전세대출 금리</strong>를 계산합니다.</p>
+    <div class="badges">
+      <span class="badge">전세대출 이자 · 보증료 · 기회비용</span>
+      <span class="badge">월세 세액공제 17% · 15%</span>
+      <span class="badge">손익분기 금리</span>
+      <span class="badge">입력값 전송 없음</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 입력 -->
+    <div class="col-in inwrap">
+    <form id="form" novalidate>
+      <div id="errBox" class="err" hidden role="alert"></div>
+
+      <section class="card">
+        <div class="card-h"><span class="step">1</span><h2>전세 조건</h2><span class="sub">보증금 · 자기자본 · 대출</span></div>
+        <div class="card-b">
+          <div class="field">
+            <label for="jDeposit">전세 보증금 <span class="unit">계약서상 금액</span></label>
+            <div class="iw"><span class="af">₩</span><input type="number" id="jDeposit" value="300000000" min="0" step="1000000" inputmode="numeric"><span class="af">원</span></div>
+          </div>
+          <div class="field">
+            <label for="jEquity">자기자본(현금) <span class="unit">보증금 중 내 돈</span></label>
+            <div class="iw"><span class="af">₩</span><input type="number" id="jEquity" value="100000000" min="0" step="1000000" inputmode="numeric"><span class="af">원</span></div>
+            <p class="hint" id="loanHint">전세대출 2억 원 · 보증금의 66.7%</p>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="jRate">전세대출 금리 <span class="unit">연</span></label>
+              <div class="iw"><input type="number" id="jRate" value="4.0" min="0" max="20" step="0.1" inputmode="decimal"><span class="af">%</span></div>
+            </div>
+            <div class="field">
+              <label for="jIns">전세보증보험료율 <span class="unit">연 · 보증금 기준</span></label>
+              <div class="iw"><input type="number" id="jIns" value="0.13" min="0" max="5" step="0.01" inputmode="decimal"><span class="af">%</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="jOpp">자기자본 기회비용 <span class="unit">연 수익률</span></label>
+            <div class="iw"><input type="number" id="jOpp" value="3.5" min="0" max="20" step="0.1" inputmode="decimal"><span class="af">%</span></div>
+            <p class="hint">보증금에 넣은 내 돈을 예금·채권 등에 넣었을 때 받을 수익률입니다. 월세 보증금에도 같은 수익률을 적용합니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">2</span><h2>월세 · 반전세 조건</h2><span class="sub">보증금이 큰 반전세도 여기</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="wDeposit">월세 보증금</label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="wDeposit" value="20000000" min="0" step="1000000" inputmode="numeric"><span class="af">원</span></div>
+            </div>
+            <div class="field">
+              <label for="wRent">월세 <span class="unit">관리비 제외</span></label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="wRent" value="1000000" min="0" step="10000" inputmode="numeric"><span class="af">원</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="wFee">관리비 차이 <span class="unit">월세 − 전세, 월</span></label>
+            <div class="iw"><span class="af">₩</span><input type="number" id="wFee" value="0" step="10000" inputmode="numeric"><span class="af">원</span></div>
+            <p class="hint">월세 매물의 관리비가 전세보다 많이 나오면 그 차액을 넣으세요. 전세가 더 나오면 −(마이너스)로 넣습니다. 모르면 0으로 두세요.</p>
+          </div>
+          <div class="field">
+            <label>월세 세액공제 대상</label>
+            <div class="seg three" role="radiogroup" aria-label="월세 세액공제 대상">
+              <label><input type="radio" name="taxCredit" value="17" checked><span>총급여 5,500만↓</span><small>17%</small></label>
+              <label><input type="radio" name="taxCredit" value="15"><span>5,500만~8,000만</span><small>15%</small></label>
+              <label><input type="radio" name="taxCredit" value="0"><span>미대상</span><small>0%</small></label>
+            </div>
+            <p class="hint" id="creditHint">무주택 세대주(요건 갖춘 세대원) 근로자가 낸 월세는 연 1,000만 원까지 세액공제됩니다. 소득세에서 빼주므로 지방소득세(소득세의 10%)도 함께 줄어듭니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">3</span><h2>비교 기간</h2><span class="sub">총액을 볼 기간</span></div>
+        <div class="card-b">
+          <div class="field">
+            <label>거주 예정 기간</label>
+            <div class="seg three" role="radiogroup" aria-label="비교 기간">
+              <label><input type="radio" name="years" value="1"><span>1년</span><small>단기</small></label>
+              <label><input type="radio" name="years" value="2" checked><span>2년</span><small>전세 표준</small></label>
+              <label><input type="radio" name="years" value="4"><span>4년</span><small>재계약 포함</small></label>
+            </div>
+            <p class="hint">월 차이는 기간과 상관없이 같습니다. 기간은 누적 총액을 볼 때만 쓰입니다(보증금은 계약 종료 시 돌려받으므로 비용에서 뺐습니다).</p>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <section class="card tips-card">
+      <div class="card-h"><span class="step">✓</span><h2>이렇게 쓰면 됩니다</h2></div>
+      <div class="card-b">
+        <ul class="tips">
+          <li><b>보증금은 비용이 아닙니다.</b> 돌려받는 돈이라 전세 3억을 그대로 주거비에 넣으면 안 됩니다. 실제로 드는 것은 이자·보증료·기회비용뿐입니다.</li>
+          <li><b>세액공제를 빼야 공정합니다.</b> 월세 세액공제를 빼지 않으면 월세가 늘 불리하게 나옵니다. 연 1,000만 원 한도까지 반영했습니다.</li>
+          <li><b>금리 0.5%p에 답이 뒤집힙니다.</b> 아래 손익분기 금리를 보고, 대출 실행 전에 금리 상단을 확인하세요.</li>
+        </ul>
+      </div>
+    </section>
+    </div>
+
+    <!-- 결과 -->
+    <div id="results" class="inwrap">
+      <div id="warnBox" class="warns" hidden></div>
+
+      <div class="hero" aria-live="polite">
+        <div class="k" id="heroK">매달 차이 나는 주거비</div>
+        <div class="v" id="heroV">—</div>
+        <p class="s" id="heroS">값을 입력하면 바로 계산됩니다.</p>
+      </div>
+
+      <div class="tools">
+        <button type="button" class="primary" id="btnCopy">결과 요약 복사</button>
+        <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
+        <button type="button" id="btnReset">초기화</button>
+      </div>
+
+      <div class="duo">
+        <div class="card jeonse" id="cardJ">
+          <div class="card-b">
+            <p class="k"><i class="dot" style="background:var(--seg-j)"></i>전세 월 실질 주거비</p>
+            <p class="v" id="jMonth">—</p>
+            <p class="n" id="jMonthNote">대출이자 + 보증료 + 기회비용</p>
+            <div class="mrow"><span>전세대출 이자</span><b id="jInt">—</b></div>
+            <div class="mrow"><span>보증보험료 <small id="jInsRate">—</small></span><b id="jInsOut">—</b></div>
+            <div class="mrow"><span>자기자본 기회비용 <small id="jOppRate">—</small></span><b id="jOppOut">—</b></div>
+            <div class="mrow total"><span>월 합계</span><b id="jTotal">—</b></div>
+          </div>
+        </div>
+        <div class="card wolse" id="cardW">
+          <div class="card-b">
+            <p class="k"><i class="dot" style="background:var(--seg-w)"></i>월세 월 실질 주거비</p>
+            <p class="v" id="wMonth">—</p>
+            <p class="n" id="wMonthNote">월세 + 기회비용 − 세액공제</p>
+            <div class="mrow"><span>월세</span><b id="wRentOut">—</b></div>
+            <div class="mrow"><span>관리비 차이</span><b id="wFeeOut">—</b></div>
+            <div class="mrow"><span>보증금 기회비용 <small id="wOppRate">—</small></span><b id="wOpp">—</b></div>
+            <div class="mrow"><span>세액공제 절세 <small id="wCreditRate">—</small></span><b class="pos" id="wCredit">—</b></div>
+            <div class="mrow total"><span>월 합계</span><b id="wTotal">—</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><p class="k">기간 총액 차이</p><p class="v" id="outTotal">—</p><p class="n" id="outTotalNote">—</p></div>
+        <div class="stat"><p class="k">계약 시 필요한 현금</p><p class="v" id="outCash">—</p><p class="n" id="outCashNote">—</p></div>
+        <div class="stat"><p class="k">손익분기 전세대출 금리</p><p class="v" id="outBreak">—</p><p class="n" id="outBreakNote">—</p></div>
+        <div class="stat"><p class="k">월세 세액공제 절세</p><p class="v" id="outCredit">—</p><p class="n" id="outCreditNote">—</p></div>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><h2>항목별 비교</h2><span class="sub" id="cmpSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="cmp cmp4">
+              <caption>보증금은 돌려받는 돈이라 비용에서 뺐습니다. 아래는 매달 실제로 나가는 돈입니다. 1원 단위 반올림합니다.</caption>
+              <thead><tr><th>항목</th><th>전세<span class="sub">월</span></th><th>월세<span class="sub">월</span></th><th>차이<span class="sub">월세−전세</span></th></tr></thead>
+              <tbody id="tbodyCmp">
+                <tr><td colspan="4" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bar" role="img" aria-label="전세와 월세의 월 실질 주거비 비중" id="bar">
+            <span class="b-j" id="barJ" style="width:50%"></span>
+            <span class="b-w" id="barW" style="width:50%"></span>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--seg-j)"></i>전세 <b id="lgJ">—</b></span>
+            <span><i style="background:var(--seg-w)"></i>월세 <b id="lgW">—</b></span>
+          </div>
+
+          <details>
+            <summary>계산식과 가정 보기</summary>
+            <div class="body">
+              <ul>
+                <li><strong>전세 월 주거비</strong> = 전세대출 이자 + 전세보증보험료 + 자기자본 기회비용. 보증금 자체는 돌려받으므로 비용에 넣지 않습니다.</li>
+                <li><strong>전세대출 이자</strong> = 대출금 × 금리 ÷ 12. 전세자금대출은 만기일시상환(이자만 내고 만기에 원금 상환)을 가정했습니다. 원리금균등으로 갚으면 초기 이자가 이보다 큽니다.</li>
+                <li><strong>보증보험료</strong> = 전세보증금 × 보증료율 ÷ 12. HUG 전세보증금반환보증이 보증금액 기준이기 때문입니다(연 0.097~0.211% 구간). 전세자금대출 보증을 함께 들면 대출금의 연 0.031%가 더 붙습니다.</li>
+                <li><strong>월세 월 주거비</strong> = 월세 + 관리비 차이 + 월세보증금 기회비용 − 월세 세액공제 절세액.</li>
+                <li><strong>기회비용</strong> = 보증금에 넣은 돈 × 수익률 ÷ 12. 전세는 자기자본, 월세는 월세보증금에 적용합니다.</li>
+                <li><strong>세액공제 절세액</strong> = (연 월세액과 1,000만 원 중 작은 금액) × 공제율 × 1.1 ÷ 12. 소득세에서 빼주는 금액이라 지방소득세(소득세의 10%)도 함께 줄어드는 것을 반영했습니다. 소득세가 공제액보다 적으면 실제 혜택은 더 작습니다.</li>
+                <li><strong>손익분기 금리</strong> = 두 월 주거비가 같아지는 전세대출 금리. 이 금리보다 실제 금리가 높으면 월세가, 낮으면 전세가 유리합니다.</li>
+                <li>반영하지 않은 것: 전세대출 이자의 <b>주택임차차입금 원리금상환액 소득공제</b>(총급여 8,000만 원 이하, 원리금의 40%·연 400만 원 한도), 중개보수, 이사비, 보증금 반환 지연·보증사고 위험, 월세 인상률, 관리비 인상. 소득공제를 넣으면 전세 쪽이 조금 더 유리해집니다.</li>
+              </ul>
+              <div class="tablewrap">
+              <table>
+                <caption>이 화면에 넣은 기준값 (2026-12-14 확인)</caption>
+                <thead><tr><th>항목</th><th>값</th></tr></thead>
+                <tbody>
+                  <tr><td>월세 세액공제율</td><td>17% (총급여 5,500만 원 이하) / 15% (5,500만~8,000만 원)</td></tr>
+                  <tr><td>월세 세액공제 한도</td><td>연 1,000만 원 (부부 합산)</td></tr>
+                  <tr><td>전세보증금반환보증료율</td><td>연 0.097~0.211% (보증금액·주택유형·부채비율별)</td></tr>
+                  <tr><td>전세자금대출 보증료</td><td>대출금의 연 0.031% (HUG 특약보증)</td></tr>
+                </tbody>
+              </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>손익분기 전세대출 금리</h2><span class="sub" id="beSub">—</span></div>
+        <div class="card-b">
+          <p class="mrow total" style="border-top:0;padding-top:0;margin-top:0"><span>두 선택의 주거비가 같아지는 금리</span><b id="beRate">—</b></p>
+          <p class="hint" id="beMsg">—</p>
+          <div class="gauge" id="gauge" role="img" aria-label="현재 금리와 손익분기 금리 위치">
+            <span class="fill" id="gaugeFill" style="width:0%"></span>
+            <span class="mark" id="gaugeMark" style="left:0%"></span>
+          </div>
+          <div class="gauge-x"><span>0%</span><span id="gaugeMax">—</span></div>
+          <p class="hint">막대의 진한 선이 손익분기 금리, 옅은 채움이 현재 금리입니다. 채움이 선을 넘으면 월세가 유리합니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>금리 시나리오</h2><span class="sub" id="sensSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="cmp cmp5 sens">
+              <thead><tr><th>전세대출 금리</th><th>전세 월</th><th>차이<span class="sub">월세−전세</span></th><th>기간 총액 차이</th><th>유리</th></tr></thead>
+              <tbody id="tbodySens">
+                <tr><td colspan="5" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">금리만 움직였을 때 결과가 어떻게 바뀌는지 봅니다. 다른 조건은 그대로입니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>기간별 누적 차이</h2><span class="sub" id="perSub">—</span></div>
+        <div class="card-b">
+          <div class="tablewrap">
+            <table class="cmp cmp5 per">
+              <thead><tr><th>기간</th><th>전세 총액</th><th>월세 총액</th><th>차이</th><th>유리</th></tr></thead>
+              <tbody id="tbodyPeriod">
+                <tr><td colspan="5" style="text-align:center;color:var(--ink-3)">계산 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">보증금은 계약 종료 시 돌려받으므로 총액에서 뺐습니다. 이사비·중개보수·월세 인상은 들어가지 않았습니다.</p>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>참고용 추정입니다.</strong> 세액공제율(17%·15%)과 연 1,000만 원 한도, 전세보증금반환보증료율은 2026-12-14 확인 기준입니다. 실제 부담은 대출 상품·보증 심사·주택 유형·부채비율·계약 조건에 따라 달라지므로, 대출 실행 전에 은행과 보증기관의 실제 조건을 확인하세요. 입력값은 브라우저 밖으로 나가지 않습니다.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>전세 vs 월세 실질 주거비 계산기</strong> · 자동화웹도구스튜디오 · 단일 HTML 파일 · 외부 요청 없음 · 2026-12-14 제작</p>
+    <p class="mono">세율·보증료율·한도는 화면의 “계산식과 가정”에 적힌 값을 코드에 그대로 옮겨 계산합니다.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CALC CORE BEGIN (07) ===== */
+/* 순수 계산 함수. DOM 없이 computeJeonseVsWolse(input)으로 시험 가능. */
+
+var JW = {
+  taxCreditLimit: 10000000,     /* 월세 세액공제 대상 월세액 연 한도 */
+  localTaxRate: 0.10,           /* 지방소득세 = 소득세의 10% */
+  creditRates: { "17": 0.17, "15": 0.15, "0": 0 },
+  periods: [1, 2, 4],
+  rateSteps: [-1, -0.5, 0, 0.5, 1, 2]
+};
+
+function jw_num(v, d) {
+  var n = typeof v === "number" ? v : parseFloat(v);
+  return isFinite(n) ? n : d;
+}
+function jw_round(n) { return Math.round(n); }
+
+/* i = {
+     jDeposit, jEquity, jRate, jIns, jOpp,
+     wDeposit, wRent, wFee, taxCredit ("17"|"15"|"0"), years (1|2|4)
+   } */
+function computeJeonseVsWolse(input) {
+  var i = input || {};
+  var jD = jw_num(i.jDeposit, 0);
+  var jE = jw_num(i.jEquity, 0);
+  var jRate = jw_num(i.jRate, 0);
+  var jInsRate = jw_num(i.jIns, 0);
+  var oppRate = jw_num(i.jOpp, 0);
+  var wD = jw_num(i.wDeposit, 0);
+  var wR = jw_num(i.wRent, 0);
+  var wFee = jw_num(i.wFee, 0);
+  var creditKey = String(i.taxCredit === undefined ? "17" : i.taxCredit);
+  var creditRate = JW.creditRates[creditKey];
+  if (creditRate === undefined) creditRate = JW.creditRates["17"];
+  var years = jw_num(i.years, 2);
+  var months = Math.round(years * 12);
+
+  var errors = [], warnings = [];
+  if (!(jD > 0)) errors.push("전세보증금은 0원보다 커야 합니다. 전세를 고르지 않는다면 전세 조건도 같은 조건으로 넣어 비교해 보세요.");
+  if (jD > 2000000000) errors.push("전세보증금은 20억 원 이하로 넣어 주세요.");
+  if (jE < 0) errors.push("자기자본은 0원 이상이어야 합니다.");
+  if (jE > 2000000000) errors.push("자기자본은 20억 원 이하로 넣어 주세요.");
+  if (jRate < 0 || jRate > 20) errors.push("전세대출 금리는 0~20% 사이여야 합니다.");
+  if (jInsRate < 0 || jInsRate > 5) errors.push("전세보증보험료율은 0~5% 사이여야 합니다.");
+  if (oppRate < 0 || oppRate > 20) errors.push("자기자본 기회비용 수익률은 0~20% 사이여야 합니다.");
+  if (wD < 0) errors.push("월세보증금은 0원 이상이어야 합니다.");
+  if (wD > 2000000000) errors.push("월세보증금은 20억 원 이하로 넣어 주세요.");
+  if (!(wR > 0)) errors.push("월세는 0원보다 커야 합니다. 반전세라면 보증금과 월세를 함께 넣어 주세요.");
+  if (wR > 30000000) errors.push("월세가 너무 큽니다. 3,000만 원 이하로 넣어 주세요.");
+  if (wFee < -1000000 || wFee > 1000000) errors.push("관리비 차이는 −100만 원 ~ +100만 원 사이여야 합니다.");
+  if (JW.periods.indexOf(Math.round(years)) < 0) errors.push("비교 기간은 1년·2년·4년 중에서 고르세요.");
+  if (errors.length) return { ok: false, errors: errors, warnings: warnings };
+
+  /* ---- 전세 ---- */
+  var loan = Math.max(0, jD - jE);
+  var equityUsed = Math.min(jE, jD);
+  var excessEquity = Math.max(0, jE - jD);
+  var interest = loan * jRate / 100 / 12;
+  var insurance = jD * jInsRate / 100 / 12;
+  var oppJ = equityUsed * oppRate / 100 / 12;
+  var jMonthly = interest + insurance + oppJ;
+
+  /* ---- 월세 ---- */
+  var wOpp = wD * oppRate / 100 / 12;
+  var creditBase = Math.min(wR * 12, JW.taxCreditLimit);
+  var creditTax = creditBase * creditRate;
+  var creditLocal = creditTax * JW.localTaxRate;
+  var creditAnnual = creditTax + creditLocal;
+  var creditMonthly = creditAnnual / 12;
+  var creditCapped = wR * 12 > JW.taxCreditLimit;
+  var wMonthly = wR + wFee + wOpp - creditMonthly;
+
+  /* ---- 비교 ---- */
+  var diffMonthly = wMonthly - jMonthly;               /* + 이면 월세가 더 비쌈 */
+  var diffTotal = diffMonthly * months;
+  var winner = diffMonthly > 0.5 ? "jeonse" : (diffMonthly < -0.5 ? "wolse" : "tie");
+
+  /* ---- 손익분기 금리: loan*i/12 = wMonthly - insurance - oppJ ---- */
+  var breakEven = null;
+  if (loan > 0) breakEven = (wMonthly - insurance - oppJ) * 12 * 100 / loan;
+  var headroom = breakEven === null ? null : breakEven - jRate;
+
+  /* ---- 금리 시나리오 ---- */
+  var sens = [];
+  for (var s = 0; s < JW.rateSteps.length; s++) {
+    var r = jRate + JW.rateSteps[s];
+    if (r < 0) r = 0;
+    if (r > 20) r = 20;
+    var it = loan * r / 100 / 12;
+    var jm = it + insurance + oppJ;
+    var df = wMonthly - jm;
+    sens.push({
+      delta: JW.rateSteps[s], rate: r, interest: jw_round(it), jMonthly: jw_round(jm),
+      diff: jw_round(df), total: jw_round(df * months),
+      winner: df > 0.5 ? "jeonse" : (df < -0.5 ? "wolse" : "tie"),
+      isCurrent: JW.rateSteps[s] === 0
+    });
+  }
+
+  /* ---- 기간별 ---- */
+  var periods = [];
+  for (var p = 0; p < JW.periods.length; p++) {
+    var y = JW.periods[p];
+    var mo = y * 12;
+    var tj = jw_round(jMonthly * mo);
+    var tw = jw_round(wMonthly * mo);
+    periods.push({
+      years: y, jeonseTotal: tj, wolseTotal: tw, diff: jw_round(diffMonthly * mo),
+      winner: diffMonthly > 0.5 ? "jeonse" : (diffMonthly < -0.5 ? "wolse" : "tie"),
+      isCurrent: y === Math.round(years)
+    });
+  }
+
+  /* ---- 경고 ---- */
+  if (excessEquity > 0) warnings.push("자기자본이 전세보증금보다 " + jw_round(excessEquity).toLocaleString("ko-KR") + "원 많습니다. 초과분은 보증금에 들어가지 않는 것으로 보고 계산에서 뺐습니다.");
+  if (loan === 0) warnings.push("전세대출이 0원이라 금리와 상관없이 전세를 계산했습니다. 손익분기 금리는 표시되지 않습니다.");
+  if (loan > jD * 0.8) warnings.push("대출이 보증금의 " + (loan / jD * 100).toFixed(0) + "%입니다. 전세자금대출·보증 한도는 보통 보증금의 80%까지이므로 실제로는 이만큼 빌리기 어려울 수 있습니다.");
+  if (creditCapped) warnings.push("월세가 연 1,000만 원을 넘어 세액공제는 연 1,000만 원까지만 반영했습니다(연 " + Math.round(creditAnnual).toLocaleString("ko-KR") + "원 절세).");
+  if (creditRate > 0 && creditAnnual > 0) warnings.push("세액공제는 소득세가 있어야 받을 수 있습니다. 연말정산 결정세액이 공제액보다 적으면 혜택은 그만큼 줄어듭니다.");
+  if (wD === 0) warnings.push("월세보증금이 0원입니다. 보증금 기회비용 없이 계산했으니, 보증금이 있는 매물이면 다시 넣어 주세요.");
+  if (breakEven !== null && breakEven <= 0) warnings.push("금리가 0%여도 전세가 더 비쌉니다. 자기자본 기회비용과 보증료가 월세보다 큰 구조입니다.");
+  if (breakEven !== null && breakEven > 20) warnings.push("손익분기 금리가 20%를 넘습니다. 사실상 어떤 금리에서도 전세가 유리한 구조입니다.");
+  if (diffMonthly < 0 && jRate > 0 && breakEven !== null && jRate - breakEven <= 0.3 && jRate - breakEven > 0) warnings.push("차이가 금리 " + (jRate - breakEven).toFixed(2) + "%p 안쪽입니다. 금리가 조금만 올라도 전세가 유리해지니 대출 조건을 다시 확인하세요.");
+
+  return {
+    ok: true, errors: [], warnings: warnings,
+    years: Math.round(years), months: months,
+    jRate: jRate, jInsRate: jInsRate, oppRate: oppRate,
+    creditKey: creditKey, creditRate: creditRate,
+    jeonse: {
+      deposit: jD, equity: equityUsed, excessEquity: excessEquity, loan: loan, loanRatio: jD > 0 ? loan / jD : 0,
+      interest: jw_round(interest), insurance: jw_round(insurance), opportunity: jw_round(oppJ),
+      opportunityRaw: oppJ,
+      monthly: jw_round(jMonthly), monthlyRaw: jMonthly,
+      annual: jw_round(jMonthly * 12), total: jw_round(jMonthly * months),
+      cash: equityUsed
+    },
+    wolse: {
+      deposit: wD, rent: wR, feeDiff: wFee,
+      opportunity: jw_round(wOpp), opportunityRaw: wOpp,
+      creditBase: jw_round(creditBase), creditTax: jw_round(creditTax), creditLocal: jw_round(creditLocal),
+      creditAnnual: jw_round(creditAnnual), creditMonthly: jw_round(creditMonthly), creditCapped: creditCapped,
+      monthly: jw_round(wMonthly), monthlyRaw: wMonthly,
+      annual: jw_round(wMonthly * 12), total: jw_round(wMonthly * months),
+      cash: wD
+    },
+    diff: {
+      monthly: jw_round(diffMonthly), monthlyRaw: diffMonthly,
+      absMonthly: jw_round(Math.abs(diffMonthly)),
+      total: jw_round(diffTotal), absTotal: jw_round(Math.abs(diffTotal)),
+      annual: jw_round(diffMonthly * 12),
+      winner: winner
+    },
+    breakEven: breakEven, headroom: headroom,
+    cashDiff: equityUsed - wD,
+    sensitivity: sens,
+    periods: periods
+  };
+}
+/* ===== CALC CORE END (07) ===== */
+
+/* ---------- 화면 ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form");
+  var errBox = $("errBox");
+  var warnBox = $("warnBox");
+  var wonFmt = new Intl.NumberFormat("ko-KR");
+  var last = null;
+
+  function fmtW(n) {
+    var v = Math.round(n || 0);
+    return (v < 0 ? "−" : "") + wonFmt.format(Math.abs(v)) + "원";
+  }
+  function fmtN(n) { return wonFmt.format(Math.round(n || 0)); }
+  function fmtPct(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    var s = Math.abs(v * 100).toFixed(d === undefined ? 1 : d);
+    return (v < 0 ? "−" : "") + s + "%";
+  }
+  function fmtRate(v) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    return (v < 0 ? "−" : "") + Math.abs(v).toFixed(2) + "%";
+  }
+  function radio(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function readInput() {
+    return {
+      jDeposit: $("jDeposit").value,
+      jEquity: $("jEquity").value,
+      jRate: $("jRate").value,
+      jIns: $("jIns").value,
+      jOpp: $("jOpp").value,
+      wDeposit: $("wDeposit").value,
+      wRent: $("wRent").value,
+      wFee: $("wFee").value,
+      taxCredit: radio("taxCredit"),
+      years: radio("years")
+    };
+  }
+
+  function syncHints() {
+    var d = parseFloat($("jDeposit").value) || 0;
+    var e = parseFloat($("jEquity").value) || 0;
+    var loan = Math.max(0, d - e);
+    if (d > 0) {
+      $("loanHint").textContent = "전세대출 " + fmtW(loan) + " · 보증금의 " + (loan / d * 100).toFixed(1) + "%";
+    } else {
+      $("loanHint").textContent = "전세대출 0원";
+    }
+    var c = radio("taxCredit");
+    if (c === "0") {
+      $("creditHint").textContent = "미대상이면 절세액을 0으로 계산합니다. 총급여 8,000만 원을 넘거나 무주택 요건·전입신고가 안 되어 있으면 대상이 아닙니다.";
+    } else if (c === "15") {
+      $("creditHint").textContent = "총급여 5,500만~8,000만 원 구간은 월세액의 15%를 세액공제합니다(연 1,000만 원 한도). 소득세에서 빼주므로 지방소득세도 함께 줄어듭니다.";
+    } else {
+      $("creditHint").textContent = "총급여 5,500만 원 이하 구간은 월세액의 17%를 세액공제합니다(연 1,000만 원 한도). 소득세에서 빼주므로 지방소득세(소득세의 10%)도 함께 줄어듭니다.";
+    }
+  }
+
+  function render(r) {
+    if (!r.ok) {
+      errBox.hidden = false;
+      errBox.textContent = r.errors.join(" ");
+      $("results").classList.add("stale");
+      $("heroV").textContent = "—";
+      $("heroS").textContent = "입력값을 확인해 주세요. 아래 숫자는 마지막으로 계산된 값입니다.";
+      return;
+    }
+    errBox.hidden = true;
+    errBox.textContent = "";
+    $("results").classList.remove("stale");
+
+    if (r.warnings.length) {
+      warnBox.hidden = false;
+      warnBox.innerHTML = "<ul>" + r.warnings.map(function (w) { return "<li><strong>확인</strong> " + w + "</li>"; }).join("") + "</ul>";
+    } else {
+      warnBox.hidden = true;
+      warnBox.innerHTML = "";
+    }
+
+    var jm = r.jeonse.monthly, wm = r.wolse.monthly;
+    var winnerName = r.diff.winner === "jeonse" ? "전세" : (r.diff.winner === "wolse" ? "월세" : "차이 없음");
+    var loserName = r.diff.winner === "jeonse" ? "월세" : (r.diff.winner === "wolse" ? "전세" : "");
+
+    /* 히어로 */
+    if (r.diff.winner === "tie") {
+      $("heroV").textContent = "0원";
+      $("heroS").innerHTML = '<span class="pill info">차이 없음</span>두 조건의 월 실질 주거비가 ' + fmtW(jm) + "으로 거의 같습니다.";
+    } else {
+      $("heroV").textContent = fmtW(r.diff.absMonthly);
+      $("heroS").innerHTML = '<span class="pill good">' + winnerName + " 유리</span>" + loserName + "가 매달 " + fmtW(r.diff.absMonthly) +
+        " 더 듭니다 · " + r.years + "년 누적 " + fmtW(r.diff.absTotal);
+    }
+    $("heroK").textContent = r.diff.winner === "tie" ? "매달 차이 나는 주거비" : "매달 차이 나는 주거비 (" + winnerName + " 유리)";
+
+    /* 두 카드 */
+    $("jMonth").textContent = fmtW(jm);
+    $("jMonthNote").textContent = "연 " + fmtW(r.jeonse.annual) + " · " + r.years + "년 " + fmtW(r.jeonse.total);
+    $("jInt").textContent = fmtW(r.jeonse.interest);
+    $("jInsRate").textContent = "연 " + r.jInsRate.toFixed(2) + "% × 보증금";
+    $("jInsOut").textContent = fmtW(r.jeonse.insurance);
+    $("jOppRate").textContent = "연 " + r.oppRate.toFixed(1) + "% × " + fmtW(r.jeonse.equity);
+    $("jOppOut").textContent = fmtW(r.jeonse.opportunity);
+    $("jTotal").textContent = fmtW(jm);
+
+    $("wMonth").textContent = fmtW(wm);
+    $("wMonthNote").textContent = "연 " + fmtW(r.wolse.annual) + " · " + r.years + "년 " + fmtW(r.wolse.total);
+    $("wRentOut").textContent = fmtW(r.wolse.rent);
+    $("wFeeOut").textContent = (r.wolse.feeDiff < 0 ? "− " : "") + fmtW(Math.abs(r.wolse.feeDiff));
+    $("wOppRate").textContent = "연 " + r.oppRate.toFixed(1) + "% × " + fmtW(r.wolse.deposit);
+    $("wOpp").textContent = fmtW(r.wolse.opportunity);
+    $("wCreditRate").textContent = r.creditRate > 0 ? fmtPct(r.creditRate, 0) + " + 지방세" : "미대상";
+    $("wCredit").textContent = r.wolse.creditMonthly > 0 ? "− " + fmtN(r.wolse.creditMonthly) + "원" : "0원";
+    $("wTotal").textContent = fmtW(wm);
+    $("cardJ").classList.toggle("lose", r.diff.winner === "wolse");
+    $("cardW").classList.toggle("lose", r.diff.winner === "jeonse");
+
+    /* 스탯 */
+    if (r.diff.winner === "tie") {
+      $("outTotal").textContent = "0원";
+      $("outTotalNote").textContent = r.years + "년 누적 차이 없음";
+    } else {
+      $("outTotal").textContent = fmtW(r.diff.absTotal);
+      $("outTotalNote").textContent = r.years + "년 누적 · " + loserName + "가 더 냄";
+    }
+    $("outCash").textContent = fmtW(Math.abs(r.cashDiff));
+    $("outCashNote").textContent = "전세 " + fmtW(r.jeonse.cash) + " vs 월세 " + fmtW(r.wolse.cash) +
+      (r.cashDiff > 0 ? " · 월세가 목돈 " + fmtW(r.cashDiff) + " 덜 묶임" : (r.cashDiff < 0 ? " · 전세가 목돈 " + fmtW(-r.cashDiff) + " 덜 묶임" : ""));
+    if (r.breakEven === null) {
+      $("outBreak").textContent = "—";
+      $("outBreakNote").textContent = "전세대출이 없어 해당 없음";
+    } else {
+      $("outBreak").textContent = fmtRate(r.breakEven);
+      $("outBreakNote").textContent = "현재 " + fmtRate(r.jRate) + " · " +
+        (r.headroom >= 0 ? "금리가 " + Math.abs(r.headroom).toFixed(2) + "%p 더 오르면 월세가 유리" : "금리가 " + Math.abs(r.headroom).toFixed(2) + "%p 내려가면 전세가 유리");
+    }
+    $("outCredit").textContent = fmtW(r.wolse.creditAnnual);
+    $("outCreditNote").textContent = "연 · 월 " + fmtW(r.wolse.creditMonthly) + " · 대상 월세 " + fmtW(r.wolse.creditBase) +
+      (r.wolse.creditCapped ? " (한도 적용)" : "");
+
+    /* 비교표 */
+    var rows = [
+      { k: "deposit", name: "보증금 <small>돌려받는 돈 · 비용 아님</small>", j: fmtW(r.jeonse.deposit), w: fmtW(r.wolse.deposit), d: "−", cls: "" },
+      { k: "rent", name: "월세", j: "—", w: fmtW(r.wolse.rent), d: "+ " + fmtN(r.wolse.rent) + "원", cls: "" },
+      { k: "feediff", name: "관리비 차이", j: "—", w: fmtW(r.wolse.feeDiff), d: (r.wolse.feeDiff >= 0 ? "+ " : "− ") + fmtN(Math.abs(r.wolse.feeDiff)) + "원", cls: "" },
+      { k: "interest", name: "전세대출 이자 <small>연 " + r.jRate.toFixed(2) + "%</small>", j: fmtW(r.jeonse.interest), w: "—", d: "− " + fmtN(r.jeonse.interest) + "원", cls: "" },
+      { k: "insurance", name: "전세보증보험료", j: fmtW(r.jeonse.insurance), w: "—", d: "− " + fmtN(r.jeonse.insurance) + "원", cls: "" },
+      { k: "opportunity", name: "보증금 기회비용 <small>연 " + r.oppRate.toFixed(1) + "%</small>", j: fmtW(r.jeonse.opportunity), w: fmtW(r.wolse.opportunity), d: (function () { var dd = Math.round(r.wolse.opportunityRaw - r.jeonse.opportunityRaw); return (dd >= 0 ? "+ " : "− ") + fmtN(Math.abs(dd)) + "원"; })(), cls: "" },
+      { k: "credit", name: "월세 세액공제 <small>" + (r.creditRate > 0 ? fmtPct(r.creditRate, 0) + " + 지방세" : "미대상") + "</small>", j: "—", w: r.wolse.creditMonthly > 0 ? "− " + fmtN(r.wolse.creditMonthly) + "원" : "0원", d: r.wolse.creditMonthly > 0 ? "− " + fmtN(r.wolse.creditMonthly) + "원" : "0원", cls: "pos" },
+      { k: "monthly", name: "월 실질 주거비", j: fmtW(jm), w: fmtW(wm), d: (r.diff.monthly >= 0 ? "+ " : "− ") + fmtN(Math.abs(r.diff.monthly)) + "원", cls: "sum" },
+      { k: "total", name: r.years + "년 총액", j: fmtW(r.jeonse.total), w: fmtW(r.wolse.total), d: (r.diff.total >= 0 ? "+ " : "− ") + fmtN(Math.abs(r.diff.total)) + "원", cls: "sum" }
+    ];
+    $("tbodyCmp").innerHTML = rows.map(function (x) {
+      var cls = x.cls ? ' class="' + x.cls + '"' : "";
+      var dcls = x.k === "monthly" || x.k === "total" ? ' class="hl ' + (r.diff.monthly >= 0 ? "neg" : "pos") + '"' : "";
+      return "<tr" + cls + ' data-k="' + x.k + '"><td>' + x.name + "</td><td>" + x.j + "</td><td>" + x.w + "</td><td" + dcls + ">" + x.d + "</td></tr>";
+    }).join("");
+    $("cmpSub").textContent = "월 · 전세 vs 월세";
+
+    /* 비중 바 */
+    var tot = Math.max(1, jm + wm);
+    var pj = jm / tot * 100;
+    $("barJ").style.width = pj.toFixed(2) + "%";
+    $("barW").style.width = (100 - pj).toFixed(2) + "%";
+    $("lgJ").textContent = fmtW(jm) + " · " + pj.toFixed(1) + "%";
+    $("lgW").textContent = fmtW(wm) + " · " + (100 - pj).toFixed(1) + "%";
+    $("bar").setAttribute("aria-label", "월 실질 주거비 전세 " + fmtW(jm) + ", 월세 " + fmtW(wm));
+
+    /* 손익분기 */
+    var maxRate = 8;
+    if (r.breakEven !== null && r.breakEven > maxRate) maxRate = Math.min(20, Math.ceil(r.breakEven + 1));
+    if (r.jRate > maxRate) maxRate = Math.min(20, Math.ceil(r.jRate + 1));
+    if (r.breakEven === null) {
+      $("beRate").textContent = "—";
+      $("beSub").textContent = "전세대출 0원";
+      $("beMsg").textContent = "전세대출이 없어 금리로 답이 갈리지 않습니다. 아래 금리 시나리오도 의미가 없습니다.";
+      $("gaugeFill").style.width = "0%";
+      $("gaugeMark").style.left = "0%";
+      $("gaugeMax").textContent = maxRate + "%";
+    } else {
+      $("beRate").textContent = fmtRate(r.breakEven);
+      $("beSub").textContent = "현재 " + fmtRate(r.jRate);
+      if (r.breakEven <= 0) {
+        $("beMsg").textContent = "금리가 0%여도 전세가 더 비쌉니다. 자기자본 기회비용(" + fmtW(r.jeonse.opportunity) + ")과 보증료가 월세보다 큰 구조입니다.";
+      } else if (r.breakEven > 20) {
+        $("beMsg").textContent = "손익분기 금리가 20%를 넘습니다. 어떤 현실적인 금리에서도 전세가 유리합니다.";
+      } else if (r.headroom > 0.25) {
+        $("beMsg").textContent = "지금 금리(" + fmtRate(r.jRate) + ")가 손익분기(" + fmtRate(r.breakEven) + ")보다 " + Math.abs(r.headroom).toFixed(2) + "%p 낮습니다. 지금은 전세가 유리하고, 금리가 이 선을 넘으면 월세가 유리해집니다.";
+      } else if (r.headroom >= -0.25) {
+        $("beMsg").textContent = "지금 금리(" + fmtRate(r.jRate) + ")가 손익분기(" + fmtRate(r.breakEven) + ")와 " + Math.abs(r.headroom).toFixed(2) + "%p 차이입니다. 사실상 비슷하니 목돈이 묶이는 정도와 보증금 반환 안전성을 함께 보세요.";
+      } else {
+        $("beMsg").textContent = "지금 금리(" + fmtRate(r.jRate) + ")가 손익분기(" + fmtRate(r.breakEven) + ")보다 " + Math.abs(r.headroom).toFixed(2) + "%p 높습니다. 이미 월세가 유리한 구간이고, 금리가 이 선 아래로 내려가면 전세가 유리해집니다.";
+      }
+      $("gaugeFill").style.width = Math.max(0, Math.min(100, r.jRate / maxRate * 100)).toFixed(2) + "%";
+      $("gaugeMark").style.left = Math.max(0, Math.min(100, r.breakEven / maxRate * 100)).toFixed(2) + "%";
+      $("gaugeMax").textContent = maxRate + "%";
+      $("gauge").setAttribute("aria-label", "현재 금리 " + fmtRate(r.jRate) + ", 손익분기 금리 " + fmtRate(r.breakEven));
+    }
+
+    /* 금리 시나리오 */
+    $("tbodySens").innerHTML = r.sensitivity.map(function (x) {
+      var cls = x.isCurrent ? ' class="cur"' : "";
+      var mark = x.isCurrent ? ' <span class="pill info">현재</span>' : '<span class="sub">' + (x.delta > 0 ? "+" : "−") + Math.abs(x.delta) + "%p</span>";
+      var wname = x.winner === "jeonse" ? "전세" : (x.winner === "wolse" ? "월세" : "동일");
+      var dtxt = (x.diff >= 0 ? "+ " : "− ") + fmtN(Math.abs(x.diff)) + "원";
+      var ttxt = (x.total >= 0 ? "+ " : "− ") + fmtN(Math.abs(x.total)) + "원";
+      return "<tr" + cls + ' data-d="' + x.delta + '"><td>' + fmtRate(x.rate) + mark + '</td><td>' +
+        fmtW(x.jMonthly) + "</td><td>" + dtxt + "</td><td>" + ttxt + "</td><td>" + wname + "</td></tr>";
+    }).join("");
+    $("sensSub").textContent = "현재 " + fmtRate(r.jRate) + " 기준 ±";
+
+    /* 기간별 */
+    $("tbodyPeriod").innerHTML = r.periods.map(function (x) {
+      var cls = x.isCurrent ? ' class="cur"' : "";
+      var wname = x.winner === "jeonse" ? "전세" : (x.winner === "wolse" ? "월세" : "동일");
+      var dtxt = (x.diff >= 0 ? "+ " : "− ") + fmtN(Math.abs(x.diff)) + "원";
+      return "<tr" + cls + ' data-y="' + x.years + '"><td>' + x.years + "년" + (x.isCurrent ? ' <span class="pill info">선택</span>' : "") +
+        "</td><td>" + fmtW(x.jeonseTotal) + "</td><td>" + fmtW(x.wolseTotal) + "</td><td>" + dtxt + "</td><td>" + wname + "</td></tr>";
+    }).join("");
+    $("perSub").textContent = "선택 " + r.years + "년";
+  }
+
+  function update() {
+    syncHints();
+    try {
+      last = computeJeonseVsWolse(readInput());
+      render(last);
+    } catch (e) {
+      errBox.hidden = false;
+      errBox.textContent = "계산 중 오류: " + e.message;
+    }
+  }
+
+  /* 결과 요약 평문 */
+  function summaryText() {
+    var r = last;
+    if (!r || !r.ok) return "";
+    var creditName = r.creditRate > 0 ? (r.creditKey === "17" ? "17% (총급여 5,500만 원 이하)" : "15% (총급여 5,500만~8,000만 원)") : "미대상";
+    var winnerName = r.diff.winner === "jeonse" ? "전세" : (r.diff.winner === "wolse" ? "월세" : "차이 없음");
+    var L = [];
+    L.push("[전세 vs 월세 실질 주거비 비교]");
+    L.push("비교 기간: " + r.years + "년");
+    L.push("전세: 보증금 " + fmtW(r.jeonse.deposit) + " (자기자본 " + fmtW(r.jeonse.equity) + " · 대출 " + fmtW(r.jeonse.loan) + ")");
+    L.push("      금리 연 " + r.jRate.toFixed(2) + "% · 보증료 연 " + r.jInsRate.toFixed(2) + "% · 기회비용 연 " + r.oppRate.toFixed(1) + "%");
+    L.push("월세: 보증금 " + fmtW(r.wolse.deposit) + " · 월세 " + fmtW(r.wolse.rent) + " · 관리비 차이 " + fmtW(r.wolse.feeDiff));
+    L.push("      세액공제 " + creditName);
+    L.push("");
+    L.push("▶ 전세 월 실질 주거비 " + fmtW(r.jeonse.monthly));
+    L.push("   대출이자 " + fmtN(r.jeonse.interest) + " + 보증료 " + fmtN(r.jeonse.insurance) + " + 기회비용 " + fmtN(r.jeonse.opportunity));
+    L.push("▶ 월세 월 실질 주거비 " + fmtW(r.wolse.monthly));
+    L.push("   월세 " + fmtN(r.wolse.rent) + " + 관리비 차이 " + fmtN(r.wolse.feeDiff) + " + 기회비용 " + fmtN(r.wolse.opportunity) + " − 세액공제 " + fmtN(r.wolse.creditMonthly));
+    L.push("");
+    if (r.diff.winner === "tie") {
+      L.push("▶ 결과: 두 조건의 월 주거비가 거의 같습니다 (" + r.years + "년 차이 " + fmtW(r.diff.absTotal) + ")");
+    } else {
+      L.push("▶ 결과: " + winnerName + "가 유리 · 매달 " + fmtW(r.diff.absMonthly) + " 차이 (" + r.years + "년 누적 " + fmtW(r.diff.absTotal) + ")");
+    }
+    if (r.breakEven === null) {
+      L.push("▶ 손익분기 전세대출 금리: 전세대출이 없어 해당 없음");
+    } else {
+      L.push("▶ 손익분기 전세대출 금리: " + fmtRate(r.breakEven) + " (현재 " + fmtRate(r.jRate) +
+        (r.headroom >= 0 ? " · 금리가 이보다 오르면 월세가 유리" : " · 금리가 이보다 내려가면 전세가 유리") + ")");
+    }
+    L.push("▶ 계약 시 필요한 현금: 전세 " + fmtW(r.jeonse.cash) + " · 월세 " + fmtW(r.wolse.cash));
+    L.push("▶ 월세 세액공제 절세: 연 " + fmtW(r.wolse.creditAnnual) + " (월 " + fmtW(r.wolse.creditMonthly) + ")");
+    L.push("");
+    L.push("※ 참고용 추정입니다. 보증금은 돌려받는 돈이라 비용에서 뺐고, 대출 이자·보증료·기회비용·세액공제만 반영했습니다. 실제 대출·보증 조건은 은행과 보증기관에서 확인하세요.");
+    return L.join("\n");
+  }
+
+  function showToast(msg) {
+    var toast = $("toast");
+    toast.textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { toast.classList.remove("on"); }, 2200);
+  }
+
+  function copySummary() {
+    var text = summaryText();
+    if (!text) { showToast("입력값을 확인하세요"); return; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showToast(ok ? "결과 요약을 복사했습니다" : "복사가 막혔습니다. 인쇄로 저장하세요");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("결과 요약을 복사했습니다");
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
+
+  $("btnCopy").addEventListener("click", copySummary);
+  $("btnPrint").addEventListener("click", function () { window.print(); });
+  $("btnReset").addEventListener("click", function () {
+    form.reset();
+    $("jDeposit").value = 300000000;
+    $("jEquity").value = 100000000;
+    $("jRate").value = 4.0;
+    $("jIns").value = 0.13;
+    $("jOpp").value = 3.5;
+    $("wDeposit").value = 20000000;
+    $("wRent").value = 1000000;
+    $("wFee").value = 0;
+    update();
+  });
+
+  window.JeonseVsWolse = {
+    compute: computeJeonseVsWolse,
+    summary: summaryText,
+    constants: { taxCreditLimit: JW.taxCreditLimit, localTaxRate: JW.localTaxRate, creditRates: JW.creditRates }
+  };
+  update();
+})();
+</script>
+</body>
+</html>

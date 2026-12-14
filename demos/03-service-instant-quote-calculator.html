@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실시간 견적서 생성기 | 청소·인테리어·소상공인 업체용</title>
+<meta name="description" content="평수와 옵션, 긴급 할증을 고르면 고객에게 바로 보낼 수 있는 견적서가 만들어집니다. 견적서 복사·인쇄 기능 포함. 설치 없이 브라우저에서만 동작하는 단일 HTML 도구.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f6f7fa; --panel:#ffffff; --panel-2:#f2f4f8;
+    --ink:#111827; --ink-2:#475569; --ink-3:#6b7280;
+    --line:#e4e8ef; --line-2:#cfd6e2;
+    --brand:#7c3aed; --brand-2:#5b21b6; --brand-soft:#f2ebff;
+    --good:#0f7a4d; --good-soft:#e6f6ee;
+    --warn:#9a5b00; --warn-soft:#fff4e0;
+    --bad:#b42318; --bad-soft:#fdecea;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 10px 28px rgba(16,24,40,.07);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1218; --panel:#171c25; --panel-2:#1e242f; --ink:#eef1f6; --ink-2:#aab4c2;
+      --ink-3:#8b95a5; --line:#262d39; --line-2:#38414f; --brand:#b794f6; --brand-2:#d3bbfb;
+      --brand-soft:#221a33; --good:#5fd39b; --good-soft:#11291f; --warn:#e8b25c;
+      --warn-soft:#2a2214; --bad:#f28b80; --bad-soft:#2c1917;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 64px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  h1{font-size:clamp(23px,3.2vw,32px);line-height:1.2;letter-spacing:-.02em;margin:6px 0 8px}
+  .lede{margin:0;color:var(--ink-2);max-width:62ch;font-size:14.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);gap:18px;align-items:start;margin-top:20px}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card + .card{margin-top:16px}
+  .card-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card-h h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .card-h .sub{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+  .step{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+  .card-b{padding:16px 18px 18px}
+  .hint{font-size:12px;color:var(--ink-3);line-height:1.45;margin:8px 0 0}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+  @media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+  label{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label .unit{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+  .iw{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);transition:border-color .15s,box-shadow .15s}
+  .iw:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+  .iw .af{padding:0 11px;color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  input[type=number],input[type=text],input[type=date],select{appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;padding:10px 11px;border-radius:10px;min-width:0}
+  input[type=text],input[type=date]{font-size:14.5px}
+  input:focus,select:focus{outline:none}
+  select{cursor:pointer;font-size:14.5px}
+  .iw.sel{position:relative}
+  .iw.sel::after{content:"";width:7px;height:7px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);margin:0 12px 3px 0;pointer-events:none;flex:0 0 auto}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg label{flex:1 1 auto;min-width:84px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;padding:9px 8px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);cursor:pointer;color:var(--ink-2);position:relative}
+  .seg input{position:absolute;opacity:0;width:1px;height:1px}
+  .seg label:hover{border-color:var(--brand)}
+  .seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+  .seg label:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+  /* 옵션 */
+  .opts{display:grid;gap:8px}
+  .opt{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:var(--panel)}
+  .opt:has(input[type=checkbox]:checked){border-color:var(--brand);background:color-mix(in srgb,var(--brand) 5%,var(--panel))}
+  .opt input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);margin:0;cursor:pointer}
+  .opt .nm{display:block;font-size:13.5px;font-weight:600;line-height:1.3}
+  .opt .nm small{display:block;font-weight:500;color:var(--ink-3);font-size:11.5px}
+  .opt .qtyin{width:62px}
+  .opt .qtyin input{padding:5px 7px;font-size:13px;text-align:right}
+  .opt .pr{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* 견적서 */
+  #quoteDoc{background:#fff;color:#111;border:1px solid var(--line-2);border-radius:12px;padding:22px 24px;font-size:13.5px;line-height:1.6}
+  @media (prefers-color-scheme: dark){#quoteDoc{background:#fdfdfd;color:#111}}
+  #quoteDoc h3{margin:0 0 2px;font-size:19px;letter-spacing:-.02em}
+  #quoteDoc .qmeta{color:#555;font-size:12px;margin:0 0 14px}
+  #quoteDoc .qhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
+  #quoteDoc table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  #quoteDoc th,#quoteDoc td{padding:6px 4px;border-bottom:1px solid #e5e5e5;text-align:right}
+  #quoteDoc th:first-child,#quoteDoc td:first-child{text-align:left}
+  #quoteDoc thead th{font-size:11.5px;color:#666;border-bottom:1px solid #bbb}
+  #quoteDoc tr.qsum td{font-weight:700;border-top:2px solid #111;border-bottom:0}
+  #quoteDoc tr.qgrand td{font-weight:800;font-size:15px;border-bottom:0;padding-top:10px}
+  #quoteDoc .qfoot{margin-top:14px;font-size:11.5px;color:#555;border-top:1px dashed #ccc;padding-top:10px}
+  #quoteDoc .qfoot p{margin:3px 0}
+  .qtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  button{font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line-2);background:var(--panel);color:var(--ink)}
+  button:hover{border-color:var(--brand)}
+  button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.primary:hover{background:var(--brand-2);border-color:var(--brand-2)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  @media (max-width:420px){.mini{grid-template-columns:1fr}}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel)}
+  .stat .k{font-size:11.5px;font-weight:700;color:var(--ink-3);margin:0 0 2px}
+  .stat .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+  .stat .n{font-size:11.5px;color:var(--ink-3);margin:2px 0 0}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink-2)}
+  details .body{margin-top:10px;font-size:13px;color:var(--ink-2)}
+  details .body ul{margin:6px 0 0;padding-left:18px}
+  details .body li{margin:3px 0}
+  .notice{border:1px solid var(--line-2);border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--ink-2);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:14px}
+  .notice strong{color:var(--ink)}
+  .err{border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+  .err[hidden]{display:none}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3);line-height:1.6}
+  .mono{font-family:var(--mono);font-size:12px}
+  @media (max-width:520px){table{font-size:12.5px} th,td{padding:7px 4px}}
+  @media print{
+    body{background:#fff}
+    .wrap{padding:0;max-width:none}
+    .top,.col-input,.qtools,.notice,footer,.mini,details,.toast{display:none !important}
+    .layout{display:block;margin:0}
+    .card{border:0;box-shadow:none;margin:0}
+    .card-h{display:none}
+    .card-b{padding:0}
+    #quoteDoc{border:0;border-radius:0;padding:0;font-size:11pt;color:#000;background:#fff}
+    #quoteDoc h3{font-size:16pt}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="eyebrow">현장 견적 도구</div>
+    <h1>실시간 견적서 생성기</h1>
+    <p class="lede">업종을 고르고 평수와 옵션만 체크하면 <strong>바로 보낼 수 있는 견적서</strong>가 완성됩니다. 문자·카톡에 붙여넣거나 인쇄·PDF로 저장하세요.</p>
+    <div class="badges">
+      <span class="badge">복사 · 인쇄 · PDF 저장</span>
+      <span class="badge">입력값 전송 없음</span>
+      <span class="badge">외부 라이브러리 0</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 입력 -->
+    <form id="form" class="col-input" novalidate>
+      <div id="errBox" class="err" hidden role="alert"></div>
+
+      <section class="card">
+        <div class="card-h"><span class="step">1</span><h2>업종과 현장</h2></div>
+        <div class="card-b">
+          <div class="field">
+            <label for="preset">업종</label>
+            <div class="iw sel">
+              <select id="preset">
+                <option value="move_in" selected>입주청소</option>
+                <option value="move_out">이사청소</option>
+                <option value="office">사무실 정기청소 (1회)</option>
+                <option value="paper">도배 · 장판</option>
+                <option value="custom">직접 입력 (기본료·평당 단가)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid3">
+            <div class="field">
+              <label for="area">면적</label>
+              <div class="iw"><input type="number" id="area" value="30" min="1" max="500" step="1" inputmode="numeric"><span class="af">평</span></div>
+            </div>
+            <div class="field">
+              <label for="baseFee">기본료</label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="baseFee" value="150000" min="0" step="10000" inputmode="numeric"></div>
+            </div>
+            <div class="field">
+              <label for="extraPerPyeong">초과 평당</label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="extraPerPyeong" value="7000" min="0" step="500" inputmode="numeric"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="includedPyeong">기본료에 포함된 면적 <span class="unit">이 평수까지는 기본료</span></label>
+            <div class="iw"><input type="number" id="includedPyeong" value="24" min="0" max="500" step="1" inputmode="numeric"><span class="af">평</span></div>
+          </div>
+          <p class="hint" id="laborHint">인력·예상 소요시간이 여기에 표시됩니다.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">2</span><h2>추가 옵션</h2><span class="sub">체크하면 바로 더해집니다</span></div>
+        <div class="card-b">
+          <div class="opts" id="optList"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">3</span><h2>할증과 할인</h2></div>
+        <div class="card-b">
+          <div class="field">
+            <label for="surcharge">할증</label>
+            <div class="iw sel">
+              <select id="surcharge">
+                <option value="0" selected>없음</option>
+                <option value="10">주말 (+10%)</option>
+                <option value="15">야간·공휴일 (+15%)</option>
+                <option value="20">긴급, 24시간 내 (+20%)</option>
+                <option value="30">긴급 + 주말 (+30%)</option>
+                <option value="custom">직접 입력</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="surRow" style="display:none">
+            <label for="surCustom">할증률</label>
+            <div class="iw"><input type="number" id="surCustom" value="25" min="0" max="100" step="1" inputmode="numeric"><span class="af">%</span></div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="discountPct">할인율</label>
+              <div class="iw"><input type="number" id="discountPct" value="0" min="0" max="100" step="1" inputmode="numeric"><span class="af">%</span></div>
+            </div>
+            <div class="field">
+              <label for="discountFlat">정액 할인</label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="discountFlat" value="0" min="0" step="10000" inputmode="numeric"></div>
+            </div>
+          </div>
+          <p class="hint">할인은 할증까지 반영한 금액에서 뺍니다. 단골·재방문 할인에 쓰세요.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">4</span><h2>출장비와 세금</h2></div>
+        <div class="card-b">
+          <div class="grid3">
+            <div class="field">
+              <label for="travelKm">출장 거리 <span class="unit">편도</span></label>
+              <div class="iw"><input type="number" id="travelKm" value="10" min="0" step="1" inputmode="numeric"><span class="af">km</span></div>
+            </div>
+            <div class="field">
+              <label for="travelFreeKm">무료 거리</label>
+              <div class="iw"><input type="number" id="travelFreeKm" value="10" min="0" step="1" inputmode="numeric"><span class="af">km</span></div>
+            </div>
+            <div class="field">
+              <label for="travelPerKm">km당</label>
+              <div class="iw"><span class="af">₩</span><input type="number" id="travelPerKm" value="1200" min="0" step="100" inputmode="numeric"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>부가세</label>
+            <div class="seg" role="radiogroup" aria-label="부가세">
+              <label><input type="radio" name="vatMode" value="general"><span>일반과세 (+10%)</span></label>
+              <label><input type="radio" name="vatMode" value="simple" checked><span>간이·면세(포함)</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="step">5</span><h2>견적서에 들어갈 정보</h2><span class="sub">선택 입력</span></div>
+        <div class="card-b">
+          <div class="grid2">
+            <div class="field">
+              <label for="shopName">업체명</label>
+              <div class="iw"><input type="text" id="shopName" value="○○클린" maxlength="30"></div>
+            </div>
+            <div class="field">
+              <label for="shopContact">연락처</label>
+              <div class="iw"><input type="text" id="shopContact" value="" placeholder="010-0000-0000" maxlength="30"></div>
+            </div>
+            <div class="field">
+              <label for="custName">고객명</label>
+              <div class="iw"><input type="text" id="custName" value="" placeholder="홍길동" maxlength="30"></div>
+            </div>
+            <div class="field">
+              <label for="visitDate">방문 예정일</label>
+              <div class="iw"><input type="date" id="visitDate" value=""></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="siteAddr">현장 주소</label>
+            <div class="iw"><input type="text" id="siteAddr" value="" placeholder="○○동 ○○아파트 101동 1203호" maxlength="80"></div>
+          </div>
+          <div class="field">
+            <label for="memo">비고</label>
+            <div class="iw"><input type="text" id="memo" value="" placeholder="주차 가능, 반려동물 있음" maxlength="80"></div>
+          </div>
+          <p class="hint">이 칸은 견적서에만 쓰이고 어디로도 전송되지 않습니다. 비워 두면 해당 줄이 빠집니다.</p>
+        </div>
+      </section>
+    </form>
+
+    <!-- 결과 -->
+    <div class="col-out">
+      <div class="mini" aria-live="polite">
+        <div class="stat"><p class="k">견적 합계</p><p class="v" id="outTotal">—</p><p class="n" id="outTotalNote">부가세 포함</p></div>
+        <div class="stat"><p class="k">공급가액</p><p class="v" id="outTaxable">—</p><p class="n" id="outVatNote">부가세 —</p></div>
+      </div>
+
+      <div class="qtools">
+        <button type="button" class="primary" id="btnCopy">견적서 복사</button>
+        <button type="button" id="btnPrint">인쇄 / PDF 저장</button>
+        <button type="button" id="btnReset">초기화</button>
+      </div>
+
+      <section class="card">
+        <div class="card-b" style="padding:14px">
+          <div id="quoteDoc">
+            <div class="qhead">
+              <div>
+                <h3 id="qShop">○○클린</h3>
+                <p class="qmeta" id="qContactLine"></p>
+              </div>
+              <div style="text-align:right">
+                <strong style="font-size:14px">견적서</strong>
+                <p class="qmeta" id="qDateLine"></p>
+              </div>
+            </div>
+            <p class="qmeta" id="qCustomer"></p>
+            <table>
+              <thead><tr><th>항목</th><th>수량</th><th>금액</th></tr></thead>
+              <tbody id="qLines"></tbody>
+            </table>
+            <div id="qTotals"></div>
+            <div class="qfoot" id="qFoot"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>참고용입니다.</strong> 단가와 옵션 가격은 예시입니다. 실제 견적은 현장 상태(오염도, 층수, 엘리베이터, 주차, 자재비)에 따라 달라지므로, 이 화면의 숫자를 그대로 확정하지 말고 업체 기준 단가로 바꿔 쓰세요. 견적서 문구에 유효기간과 현장 확인 조건을 넣어 두면 분쟁이 줄어듭니다.
+      </div>
+
+      <details>
+        <summary>계산식 보기</summary>
+        <div class="body">
+          <ul>
+            <li>기본 = 기본료 + max(0, 면적 − 포함면적) × 초과 평당 단가</li>
+            <li>옵션 = 고정 금액 / 평당 단가 × 면적 / 단가 × 수량</li>
+            <li>출장비 = max(0, 거리 − 무료거리) × km당 단가</li>
+            <li>소계 = 기본 + 옵션 + 출장비 → 할증률 적용 → 할인(％ + 정액) 차감</li>
+            <li>일반과세면 여기에 10% 부가세를 더합니다. 간이·면세는 표시가에 포함된 것으로 봅니다.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>실시간 견적서 생성기</strong> · 자동화웹도구스튜디오 · 단일 HTML 파일 · 외부 요청 없음 · 2026-12-14 제작</p>
+    <p class="mono">복사한 견적서는 사용자 기기의 클립보드로만 들어가고 서버에 저장되지 않습니다.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== CALC CORE BEGIN (03) ===== */
+/* 순수 계산 함수. computeServiceQuote(input) / buildQuoteText(meta, result) */
+
+function sq_num(v, d) {
+  var n = typeof v === "number" ? v : parseFloat(v);
+  return isFinite(n) ? n : d;
+}
+function sq_comma(n) {
+  var s = String(Math.round(Math.abs(n)));
+  var out = "";
+  for (var i = 0; i < s.length; i++) {
+    var idx = s.length - i;
+    out += s.charAt(i);
+    if (idx > 1 && (idx - 1) % 3 === 0) out += ",";
+  }
+  return (n < 0 ? "−" : "") + out;
+}
+
+/* 옵션 1건 금액: unit = fixed | pyeong | qty */
+function sq_optionAmount(opt, area) {
+  var rate = sq_num(opt.rate, 0);
+  var u = opt.unit || "fixed";
+  if (u === "pyeong") return rate * area;
+  if (u === "qty") return rate * Math.max(0, sq_num(opt.qty, 1));
+  return rate;
+}
+
+function computeServiceQuote(input) {
+  var i = input || {};
+  var errors = [];
+  var area = sq_num(i.area, 0);
+  var baseFee = sq_num(i.baseFee, 0);
+  var included = sq_num(i.includedPyeong, 0);
+  var extra = sq_num(i.extraPerPyeong, 0);
+  var travelKm = sq_num(i.travelKm, 0);
+  var travelFreeKm = sq_num(i.travelFreeKm, 0);
+  var travelPerKm = sq_num(i.travelPerKm, 0);
+  var surchargePct = sq_num(i.surchargePct, 0);
+  var discountPct = sq_num(i.discountPct, 0);
+  var discountFlat = sq_num(i.discountFlat, 0);
+  var vatMode = i.vatMode || "simple";
+
+  if (!(area > 0)) errors.push("면적(평)은 0보다 커야 합니다.");
+  if (baseFee < 0) errors.push("기본료는 0원 이상이어야 합니다.");
+  if (included < 0) errors.push("포함 면적은 0평 이상이어야 합니다.");
+  if (extra < 0) errors.push("초과 평당 단가는 0원 이상이어야 합니다.");
+  if (surchargePct < 0 || surchargePct > 100) errors.push("할증률은 0~100% 사이여야 합니다.");
+  if (discountPct < 0 || discountPct > 100) errors.push("할인율은 0~100% 사이여야 합니다.");
+  if (discountFlat < 0) errors.push("정액 할인은 0원 이상이어야 합니다.");
+  if (travelPerKm < 0 || travelKm < 0 || travelFreeKm < 0) errors.push("출장 관련 값은 0 이상이어야 합니다.");
+  if (errors.length) return { ok: false, errors: errors };
+
+  var overPyeong = Math.max(0, area - included);
+  var areaExtra = overPyeong * extra;
+
+  var opts = i.options || [];
+  var lines = [];
+  var optionsTotal = 0;
+  for (var k = 0; k < opts.length; k++) {
+    var o = opts[k];
+    if (!o || o.checked === false) continue;
+    var amt = sq_optionAmount(o, area);
+    if (!(amt > 0)) continue;
+    var qtyText = "";
+    if ((o.unit || "fixed") === "pyeong") qtyText = area + "평";
+    else if ((o.unit || "fixed") === "qty") qtyText = Math.max(0, sq_num(o.qty, 1)) + (o.qtyUnit || "개");
+    else qtyText = "1식";
+    lines.push({ label: o.label || "옵션", qtyText: qtyText, amount: amt });
+    optionsTotal += amt;
+  }
+
+  var travel = Math.max(0, travelKm - travelFreeKm) * travelPerKm;
+
+  var subtotal = baseFee + areaExtra + optionsTotal + travel;
+  var surcharge = subtotal * (surchargePct / 100);
+  var preDiscount = subtotal + surcharge;
+  var discount = Math.min(preDiscount, preDiscount * (discountPct / 100) + discountFlat);
+  var taxable = Math.max(0, preDiscount - discount);
+  var vat = vatMode === "general" ? taxable * 0.10 : 0;
+  var total = taxable + vat;
+  var deposit = Math.round(total * (sq_num(i.depositPct, 30) / 100));
+
+  return {
+    ok: true,
+    errors: [],
+    area: area,
+    baseFee: Math.round(baseFee),
+    overPyeong: overPyeong,
+    extraPerPyeong: extra,
+    areaExtra: Math.round(areaExtra),
+    optionLines: lines,
+    optionsTotal: Math.round(optionsTotal),
+    travel: Math.round(travel),
+    subtotal: Math.round(subtotal),
+    surchargePct: surchargePct,
+    surcharge: Math.round(surcharge),
+    discountPct: discountPct,
+    discountFlat: discountFlat,
+    discount: Math.round(discount),
+    taxable: Math.round(taxable),
+    vatMode: vatMode,
+    vat: Math.round(vat),
+    total: Math.round(total),
+    deposit: deposit,
+    balance: Math.round(total) - deposit
+  };
+}
+
+/* 복사·인쇄에 쓰는 견적서 평문. meta = {shopName, shopContact, custName, siteAddr, visitDate, quoteDate, validDays, memo, serviceName, crewText} */
+function buildQuoteText(meta, r) {
+  var m = meta || {};
+  var L = [];
+  L.push("[견적서] " + (m.shopName || ""));
+  if (m.quoteDate) L.push("견적일: " + m.quoteDate);
+  if (m.custName) L.push("고객명: " + m.custName);
+  if (m.siteAddr) L.push("현장: " + m.siteAddr);
+  if (m.visitDate) L.push("방문 예정: " + m.visitDate);
+  if (m.serviceName) L.push("서비스: " + m.serviceName + " (" + r.area + "평)");
+  L.push("");
+  L.push("■ 항목");
+  L.push("- 기본 " + (m.serviceName || "") + " " + sq_comma(r.baseFee) + "원");
+  if (r.overPyeong > 0) {
+    L.push("- 면적 추가 " + r.overPyeong + "평 × " + sq_comma(r.extraPerPyeong) + "원 = " + sq_comma(r.areaExtra) + "원");
+  }
+  for (var i = 0; i < r.optionLines.length; i++) {
+    var o = r.optionLines[i];
+    L.push("- " + o.label + " (" + o.qtyText + ") " + sq_comma(o.amount) + "원");
+  }
+  if (r.travel > 0) L.push("- 출장비 " + sq_comma(r.travel) + "원");
+  L.push("");
+  L.push("■ 합계");
+  L.push("소계 " + sq_comma(r.subtotal) + "원");
+  if (r.surcharge > 0) L.push("할증 " + r.surchargePct + "% +" + sq_comma(r.surcharge) + "원");
+  if (r.discount > 0) L.push("할인 −" + sq_comma(r.discount) + "원");
+  L.push("공급가액 " + sq_comma(r.taxable) + "원");
+  if (r.vat > 0) L.push("부가세 10% " + sq_comma(r.vat) + "원");
+  L.push("총 견적금액 " + sq_comma(r.total) + "원");
+  if (r.deposit > 0) L.push("예약금 " + sq_comma(r.deposit) + "원 / 잔금 " + sq_comma(r.balance) + "원");
+  L.push("");
+  if (m.crewText) L.push("예상 인력·시간: " + m.crewText);
+  if (r.discount > 0) L.push("할인 반영 금액입니다.");
+  if (m.memo) L.push("비고: " + m.memo);
+  L.push("견적 유효기간: " + (m.validDays || 7) + "일");
+  L.push("※ 현장 상태(오염도·층수·주차·자재비)에 따라 조정될 수 있습니다.");
+  if (m.shopContact) L.push("문의: " + m.shopContact);
+  return L.join("\n");
+}
+/* ===== CALC CORE END (03) ===== */
+
+/* ---------- 화면 ---------- */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form");
+  var errBox = $("errBox");
+  var comma = function (n) { return sq_comma(sq_num(n, 0)); };
+  var toast = $("toast");
+
+  var PRESETS = {
+    move_in: { name: "입주청소", baseFee: 150000, includedPyeong: 24, extraPerPyeong: 7000, crew: 2, baseHours: 2.5, hoursPerPyeong: 0.09 },
+    move_out: { name: "이사청소", baseFee: 120000, includedPyeong: 24, extraPerPyeong: 6000, crew: 2, baseHours: 2, hoursPerPyeong: 0.08 },
+    office: { name: "사무실 정기청소", baseFee: 80000, includedPyeong: 20, extraPerPyeong: 4500, crew: 1, baseHours: 2, hoursPerPyeong: 0.12 },
+    paper: { name: "도배·장판", baseFee: 400000, includedPyeong: 24, extraPerPyeong: 18000, crew: 2, baseHours: 4, hoursPerPyeong: 0.25 },
+    custom: { name: "현장 서비스", baseFee: 150000, includedPyeong: 24, extraPerPyeong: 7000, crew: 2, baseHours: 2.5, hoursPerPyeong: 0.09 }
+  };
+
+  var OPTIONS = [
+    { key: "aircon", label: "에어컨 분해 세척", note: "대당 80,000원", unit: "qty", rate: 80000, qty: 1, qtyUnit: "대", group: "clean" },
+    { key: "window", label: "창틀·샷시 상세", note: "평당 2,000원", unit: "pyeong", rate: 2000, group: "clean" },
+    { key: "grout", label: "줄눈·코팅", note: "평당 3,000원", unit: "pyeong", rate: 3000, group: "clean" },
+    { key: "balcony", label: "베란다·확장부 포함", note: "1식 40,000원", unit: "fixed", rate: 40000, group: "clean" },
+    { key: "storage", label: "수납장·가전 내부", note: "1식 50,000원", unit: "fixed", rate: 50000, group: "clean" },
+    { key: "waste", label: "폐기물 처리", note: "1식 60,000원", unit: "fixed", rate: 60000, group: "all" },
+    { key: "sick", label: "새집증후군 케어", note: "1식 120,000원", unit: "fixed", rate: 120000, group: "all" },
+    { key: "paper_remove", label: "기존 벽지 제거", note: "평당 9,000원", unit: "pyeong", rate: 9000, group: "paper" },
+    { key: "paper_level", label: "벽지 평탄화(퍼티)", note: "평당 6,000원", unit: "pyeong", rate: 6000, group: "paper" },
+    { key: "floor", label: "장판 교체", note: "평당 22,000원", unit: "pyeong", rate: 22000, group: "paper" }
+  ];
+
+  var state = {};
+  OPTIONS.forEach(function (o) { state[o.key] = { checked: false, qty: o.qty || 1 }; });
+
+  function buildOptions() {
+    var host = $("optList");
+    host.innerHTML = "";
+    OPTIONS.forEach(function (o) {
+      var row = document.createElement("div");
+      row.className = "opt";
+      var id = "opt_" + o.key;
+      var qtyHtml = o.unit === "qty"
+        ? '<div class="qtyin"><div class="iw"><input type="number" min="1" max="50" step="1" id="qty_' + o.key + '" value="' + (o.qty || 1) + '" aria-label="' + o.label + ' 수량"></div></div>'
+        : '<div class="pr"></div>';
+      row.innerHTML =
+        '<input type="checkbox" id="' + id + '">' +
+        '<label class="nm" for="' + id + '">' + o.label + "<small>" + o.note + "</small></label>" +
+        qtyHtml;
+      host.appendChild(row);
+    });
+  }
+
+  function readOptions() {
+    return OPTIONS.map(function (o) {
+      return {
+        label: o.label,
+        unit: o.unit,
+        rate: o.rate,
+        qtyUnit: o.qtyUnit,
+        qty: $("qty_" + o.key) ? $("qty_" + o.key).value : 1,
+        checked: $("opt_" + o.key).checked
+      };
+    });
+  }
+
+  function surchargePct() {
+    var v = $("surcharge").value;
+    return v === "custom" ? $("surCustom").value : v;
+  }
+
+  function readInput() {
+    return {
+      area: $("area").value,
+      baseFee: $("baseFee").value,
+      includedPyeong: $("includedPyeong").value,
+      extraPerPyeong: $("extraPerPyeong").value,
+      options: readOptions(),
+      travelKm: $("travelKm").value,
+      travelFreeKm: $("travelFreeKm").value,
+      travelPerKm: $("travelPerKm").value,
+      surchargePct: surchargePct(),
+      discountPct: $("discountPct").value,
+      discountFlat: $("discountFlat").value,
+      vatMode: form.querySelector('input[name="vatMode"]:checked').value,
+      depositPct: 30
+    };
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mm + "-" + dd + " (견적일)";
+  }
+
+  function crewText(r) {
+    var p = PRESETS[$("preset").value] || PRESETS.custom;
+    var hours = p.baseHours + p.hoursPerPyeong * r.area;
+    hours = Math.max(1, Math.round(hours * 2) / 2);
+    var crew = Math.max(1, Math.round(p.crew + (r.area > 40 ? 1 : 0)));
+    return crew + "명 · 약 " + hours + "시간";
+  }
+
+  function render(r) {
+    if (!r.ok) {
+      errBox.hidden = false;
+      errBox.textContent = r.errors.join(" ");
+      return;
+    }
+    errBox.hidden = true;
+
+    $("outTotal").textContent = comma(r.total) + "원";
+    $("outTotalNote").textContent = r.vat > 0 ? "부가세 포함" : "부가세 포함(면세·간이)";
+    $("outTaxable").textContent = comma(r.taxable) + "원";
+    $("outVatNote").textContent = r.vat > 0 ? "부가세 " + comma(r.vat) + "원" : "부가세 별도 없음";
+
+    var p = PRESETS[$("preset").value] || PRESETS.custom;
+    $("laborHint").textContent = "예상 " + crewText(r) + " · 기본료는 " + p.includedPyeong + "평까지 적용됩니다.";
+
+    // 견적서 라인
+    var lines = [];
+    lines.push({ label: p.name + " 기본 (" + r.area + "평)", qty: "-", amount: r.baseFee });
+    if (r.overPyeong > 0) lines.push({ label: "면적 추가", qty: r.overPyeong + "평", amount: r.areaExtra });
+    r.optionLines.forEach(function (o) { lines.push({ label: o.label, qty: o.qtyText, amount: o.amount }); });
+    if (r.travel > 0) lines.push({ label: "출장비", qty: "-", amount: r.travel });
+
+    var lh = "";
+    lines.forEach(function (l) {
+      lh += "<tr><td>" + l.label + "</td><td>" + l.qty + "</td><td>" + comma(l.amount) + "</td></tr>";
+    });
+    $("qLines").innerHTML = lh;
+
+    var t = "";
+    t += '<table style="margin-top:8px"><tbody>';
+    t += "<tr><td>소계</td><td>" + comma(r.subtotal) + "</td></tr>";
+    if (r.surcharge > 0) t += "<tr><td>할증 " + r.surchargePct + "%</td><td>+" + comma(r.surcharge) + "</td></tr>";
+    if (r.discount > 0) t += "<tr><td>할인" + (r.discountPct > 0 ? " " + r.discountPct + "%" : "") + "</td><td>−" + comma(r.discount) + "</td></tr>";
+    t += "<tr><td>공급가액</td><td>" + comma(r.taxable) + "</td></tr>";
+    if (r.vat > 0) t += "<tr><td>부가세 (10%)</td><td>" + comma(r.vat) + "</td></tr>";
+    t += '<tr class="qgrand"><td>총 견적금액</td><td>' + comma(r.total) + "원</td></tr>";
+    t += "</tbody></table>";
+    if (r.deposit > 0) t += '<p class="qmeta" style="margin-top:8px">예약금 ' + comma(r.deposit) + "원 · 잔금 " + comma(r.balance) + "원</p>";
+    $("qTotals").innerHTML = t;
+
+    // 머리말
+    $("qShop").textContent = $("shopName").value || "견적서";
+    var contact = $("shopContact").value;
+    $("qContactLine").textContent = contact ? "문의 " + contact : "";
+    $("qDateLine").textContent = todayStr();
+    var custBits = [];
+    if ($("custName").value) custBits.push("고객 " + $("custName").value + " 귀하");
+    if ($("siteAddr").value) custBits.push("현장 " + $("siteAddr").value);
+    if ($("visitDate").value) custBits.push("방문 " + $("visitDate").value);
+    $("qCustomer").innerHTML = custBits.length ? custBits.join("<br>") : "아래와 같이 견적드립니다.";
+
+    var foot = [];
+    foot.push("<p>예상 인력·시간: " + crewText(r) + "</p>");
+    if ($("memo").value) foot.push("<p>비고: " + $("memo").value + "</p>");
+    foot.push("<p>견적 유효기간: 발행일로부터 7일</p>");
+    foot.push("<p>※ 현장 상태(오염도·층수·주차·자재비)에 따라 조정될 수 있습니다.</p>");
+    $("qFoot").innerHTML = foot.join("");
+
+    window.__lastResult = r;
+  }
+
+  function update() {
+    $("surRow").style.display = $("surcharge").value === "custom" ? "" : "none";
+    try {
+      render(computeServiceQuote(readInput()));
+    } catch (e) {
+      errBox.hidden = false;
+      errBox.textContent = "계산 중 오류: " + e.message;
+    }
+  }
+
+  function applyPreset() {
+    var key = $("preset").value;
+    var p = PRESETS[key];
+    if (!p || key === "custom") { update(); return; }
+    $("baseFee").value = p.baseFee;
+    $("includedPyeong").value = p.includedPyeong;
+    $("extraPerPyeong").value = p.extraPerPyeong;
+    // 업종에 맞지 않는 옵션은 감춤
+    OPTIONS.forEach(function (o) {
+      var show = o.group === "all" || o.group === "clean" && (key === "move_in" || key === "move_out" || key === "office") || o.group === "paper" && key === "paper";
+      var cb = $("opt_" + o.key);
+      if (cb) {
+        var rowEl = cb.closest(".opt");
+        if (rowEl) rowEl.style.display = show ? "" : "none";
+        if (!show && cb.checked) cb.checked = false;
+      }
+    });
+    update();
+  }
+
+  function quoteTextNow() {
+    var r = computeServiceQuote(readInput());
+    if (!r.ok) return "";
+    var p = PRESETS[$("preset").value] || PRESETS.custom;
+    return buildQuoteText({
+      shopName: $("shopName").value,
+      shopContact: $("shopContact").value,
+      custName: $("custName").value,
+      siteAddr: $("siteAddr").value,
+      visitDate: $("visitDate").value,
+      quoteDate: todayStr().replace(" (견적일)", ""),
+      validDays: 7,
+      memo: $("memo").value,
+      serviceName: p.name,
+      crewText: crewText(r)
+    }, r);
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("on");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(function () { toast.classList.remove("on"); }, 2000);
+  }
+
+  function copyQuote() {
+    var text = quoteTextNow();
+    if (!text) { showToast("입력값을 확인하세요"); return; }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      showToast(ok ? "견적서를 복사했습니다" : "복사가 막혔습니다. 인쇄로 저장하세요");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("견적서를 복사했습니다");
+      }).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  // 초기 날짜
+  (function () {
+    var d = new Date();
+    d.setDate(d.getDate() + 3);
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    $("visitDate").value = d.getFullYear() + "-" + mm + "-" + dd;
+  })();
+
+  buildOptions();
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("submit", function (e) { e.preventDefault(); update(); });
+  $("preset").addEventListener("change", applyPreset);
+  $("btnCopy").addEventListener("click", copyQuote);
+  $("btnPrint").addEventListener("click", function () { window.print(); });
+  $("btnReset").addEventListener("click", function () {
+    OPTIONS.forEach(function (o) {
+      var cb = $("opt_" + o.key);
+      if (cb) cb.checked = false;
+      var q = $("qty_" + o.key);
+      if (q) q.value = o.qty || 1;
+    });
+    $("area").value = 30;
+    $("discountPct").value = 0;
+    $("discountFlat").value = 0;
+    $("surcharge").value = "0";
+    applyPreset();
+  });
+
+  applyPreset();
+  update();
+})();
+</script>
+</body>
+</html>
